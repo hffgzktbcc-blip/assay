@@ -75,15 +75,20 @@ A pass/fail claim says "the paper is right" or "the paper is wrong". An honest r
 
 A failure is a statement about the readings tried, not about the authors.
 
-## Open questions for the owner
+## Owner rulings (2026-12-13)
 
-1. **Inputs**: is a paper alone enough (the s42496 paper did not print DU, TU, the Moon radius, more
-   digits of C0 and x0, or its integrator, so the checker guessed), or should Assay require the
-   authors' code, data or initial states, and record which was available?
-2. **Reading discipline**: s42496 fixed the pass rule before the first run but widened the readings
-   afterwards (disclosed). Is a disclosed post-hoc widening allowed in the same receipt, or must it
-   be a new receipt with a newly pre-registered rule?
-3. **Reproducibility and verdict**: the output hash depends on Python, maths library and platform -
-   is one canonical environment required for MATCH, or per-platform pins? And when a paper does not
-   print enough to reproduce it, is the verdict "does not reproduce", "cannot determine", or
-   something else?
+1. **Inputs: data-driven, real data required.** A paper alone is not enough. The receipt must record
+   which real data, code or initial states were available and where they came from; if the authors'
+   material is missing, the receipt says so instead of silently guessing.
+2. **Receipts can be built upon and improved.** A receipt is versioned: a later version may widen
+   readings, fix a bug, or add data, but it never silently edits its predecessor. Each version
+   discloses what changed and why, and keeps the earlier hash visible.
+3. **Verdict when the paper does not print enough:** default to **"could not check"**, listing
+   exactly what is missing. The owner is still learning the vocabulary, so this is a provisional
+   default, not a final ruling - never turn it into a green.
+
+## Still open (technical, decide by evidence)
+
+- **Reproducibility**: the output hash depends on Python, maths library and platform - one canonical
+  environment for MATCH, or per-platform pins? The s42496 receipt records its environment; to be
+  settled after the first real 2202.03401 receipt shows what actually drifts.
