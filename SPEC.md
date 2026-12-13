@@ -1,0 +1,89 @@
+# Assay spec v0
+
+Status: first draft, grounded only in the s42496 example receipt. Anything the example does not
+demonstrate is left as an open question at the end, not decided here.
+
+## What a receipt is
+
+A receipt records one check of one named claim from a paper, thesis or hypothesis against an
+executed rerun, and states what it does and does not establish. It is not proof. It is evidence a
+reader can rerun.
+
+## Inputs
+
+The s42496 receipt is made of:
+
+- **The paper**, identified by title, authors, year and DOI, plus the SHA-256 of the PDF actually
+  read (`CLAIMS.md`).
+- **A named claim**: one table, figure or statement - here Table 2, four rows.
+- **The printed numbers**, transcribed with page anchors, and the paper's equations and statements
+  they rest on (`CLAIMS.md`).
+- **The assumptions the paper does not print**: constants, units, time unit, integrator - listed
+  explicitly so a reader can see what was supplied by the checker.
+- **A pass rule**, written before the first run (`CLAIMS.md`).
+- **A check program** (`check.py`), standard library only, deterministic for a given platform.
+- **A recorded output** (`expected-out.txt`) and its SHA-256.
+
+## Flow: run, compare, control
+
+`rerun.py` does three things:
+
+1. **Refuse to run on a stale receipt**: if `check.py`'s SHA-256 differs from the pinned value, it
+   exits 2 without running.
+2. **Run** `check.py` and save its output.
+3. **Compare** the output SHA-256 with the recorded one: exit 0 on MATCH, exit 1 on MISMATCH with
+   the first differing line.
+
+`--compare FILE` checks an output saved earlier. `--control` alters one line of the recorded output,
+asserts the hash changes, and shows the comparison reporting MISMATCH. A comparison that cannot fail
+is not evidence.
+
+## Receipt fields
+
+- Title and DOI of the paper.
+- **Verdict**, scoped: here "does not reproduce under any reading we tried", followed by what it does
+  *not* say (not that the authors' orbits do not exist; nothing about real spacecraft).
+- **Rerun it**: the command, the `check.py` hash, the output hash, the environment (Python version,
+  platform, runtime), and whether any other instrument was used (here: ounce-core was not used and no
+  chip comparison is claimed).
+- **Per-row results**: the paper's values against the rerun's values, and why each row fails.
+- **Reading this fairly**: near misses, weak evidence, and what the paper does not print.
+- **Limits**: sampling, parameter ranges, one integrator and its drift limit, what was not
+  independently reviewed, which tables were not checked.
+- **Full output.**
+
+## Hashes
+
+- `check.py`: `92b2cf8d1943584c110d63b173d64f9cfa565b2f2dccf847ff7bee7fe2d9d459`
+- expected output: `8ee5f2322f82e85fecfafdfc4573ff79180a28e18341bda3be5b5fd8bca7c22e`
+
+The hash is over the exact bytes. It is environment-dependent: a different Python or maths library
+may change the last digits, and therefore the hash. The receipt records the environment it was
+recorded in.
+
+## Honest receipt vs pass/fail claim
+
+A pass/fail claim says "the paper is right" or "the paper is wrong". An honest receipt instead:
+
+- names what was checked and what was not;
+- fixes the pass rule before the run, and discloses every reading or range added after it;
+- reports the verdict about the printed table and the rerun, not about nature;
+- keeps near misses and weak evidence visible;
+- records assumptions and environment so a reader can see what could change the answer;
+- includes a control showing the comparison can fail;
+- never calls itself proof.
+
+A failure is a statement about the readings tried, not about the authors.
+
+## Open questions for the owner
+
+1. **Inputs**: is a paper alone enough (the s42496 paper did not print DU, TU, the Moon radius, more
+   digits of C0 and x0, or its integrator, so the checker guessed), or should Assay require the
+   authors' code, data or initial states, and record which was available?
+2. **Reading discipline**: s42496 fixed the pass rule before the first run but widened the readings
+   afterwards (disclosed). Is a disclosed post-hoc widening allowed in the same receipt, or must it
+   be a new receipt with a newly pre-registered rule?
+3. **Reproducibility and verdict**: the output hash depends on Python, maths library and platform -
+   is one canonical environment required for MATCH, or per-platform pins? And when a paper does not
+   print enough to reproduce it, is the verdict "does not reproduce", "cannot determine", or
+   something else?
