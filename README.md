@@ -1,7 +1,7 @@
 # Assay
 
 Assay is a science receipt tool: a paper, thesis or hypothesis goes in, its numbers are checked
-against a real rerun, and an honest, rerunnable receipt comes out that a scientist can rerun and use.
+against real data, and an honest, rerunnable receipt comes out that a scientist can rerun and use.
 It is a sibling product to the ounce-core emulator, with its own identity: it does not import
 emulator internals and runs on ordinary tools.
 
