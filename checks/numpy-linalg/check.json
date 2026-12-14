@@ -1,0 +1,22 @@
+{
+  "id": "numpy-linalg",
+  "description": "numpy dense linear algebra (solve, eigvalsh, SVD) on the guest rootfs: Docker arm64 native vs ounce-core Tier-4.",
+  "script": "numpy_linalg.py",
+  "args": [],
+  "inputs": [],
+  "targets": {
+    "native": {
+      "kind": "docker",
+      "image": "machine-check:latest",
+      "python": "/usr/bin/python3.12",
+      "build_tag": "assay-numpy"
+    },
+    "ounce-core-tier4": {
+      "kind": "ounce-core",
+      "binary": "~/path/to/ounce-core",
+      "rootfs": "~/path/to/arm64-rootfs",
+      "cpu": "tier4",
+      "max_insns": "200000000000"
+    }
+  }
+}
