@@ -32,3 +32,6 @@ line: non-numeric text must match exactly, numbers with a fixed relative toleran
 
 See [SPEC.md](SPEC.md) for the v0 spec and [examples/s42496/RECEIPT.md](examples/s42496/RECEIPT.md)
 for the receipt itself.
+
+[schema/receipt-v0.md](schema/receipt-v0.md) is the earlier tiered receipt schema; SPEC.md wins where they
+differ.
