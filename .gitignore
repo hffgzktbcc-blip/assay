@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 .venv/
 examples/s42496/out.txt
+receipts/
+docker-ctx/
