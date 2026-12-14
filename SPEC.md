@@ -42,17 +42,16 @@ The s42496 receipt is made of:
      MISMATCH. It is environment-dependent, so it is one result, not the only one.
    - **Structured comparison**, line by line: the non-numeric text must match exactly; numbers
      inside a line are compared with a fixed relative tolerance of `1e-9` (absolute `1e-12` at
-     zero), chosen before the run and not tuned to a result. Text differs anywhere, or the line
-     count differs: **MISMATCH**, exit 1. Text matches everywhere but numbers differ beyond the
-     tolerance: **SAME VERDICT, NUMERIC TAILS DIFFER**, with the count and the largest relative
-     difference, exit 0 - the check prints its verdicts as words (PASS / no / OK), so a number that
-     moved far enough to change a verdict would change a word too. Numbers within tolerance:
-     **MATCH**.
+     zero), chosen before the run and not tuned to a result. Any of these is **MISMATCH**, exit 1:
+     text differs anywhere, the line count differs, or any number differs beyond the tolerance
+     (the first few offending lines are listed with full context and the largest relative
+     difference). Text matches and every number is within the tolerance: **SAME VERDICT, NUMERIC
+     TAILS DIFFER** (with the count), exit 0. No difference at all: **MATCH**.
 
 `--compare FILE` checks an output saved earlier. `--control` runs the comparison on a known-good row
-(it must MATCH), on the same row with a float tail (it must report SAME VERDICT, not fail), and on a
-row with changed text (it must report MISMATCH). A comparison that can neither pass nor fail is not
-evidence.
+(it must MATCH), on the same row with a float tail inside the tolerance (it must report SAME VERDICT,
+not fail), on the same row with one number 50% larger (it must report MISMATCH), and on a row with
+changed text (it must report MISMATCH). A comparison that can neither pass nor fail is not evidence.
 
 ## Receipt fields
 

@@ -46,7 +46,7 @@ class StructuredComparison(unittest.TestCase):
         self.assertIn('MATCH', out)
 
     def test_float_tail_only_is_same_verdict_not_failure(self):
-        row, tail = self.perturbed_row(1 + 1e-6)
+        row, tail = self.perturbed_row(1 + 1e-12)
         result, out = report(self.text, self.text.replace(row, tail, 1))
         self.assertEqual(result['verdict'], 'TAILS')
         self.assertEqual(rerun.exit_code(result), 0)
@@ -55,20 +55,17 @@ class StructuredComparison(unittest.TestCase):
         self.assertIn(row, out)
         self.assertIn(tail, out)
 
-    def test_float_tail_within_tolerance_matches(self):
-        row, tail = self.perturbed_row(1 + 1e-12)
-        result, out = report(self.text, self.text.replace(row, tail, 1))
-        self.assertEqual(result['verdict'], 'MATCH')
-        self.assertEqual(rerun.exit_code(result), 0)
-        self.assertIn('within the 1e-09 tolerance', out)
-
-    def test_large_numeric_difference_is_reported_not_hidden(self):
-        got = self.text.replace('P= 27.19', 'P= 99.99', 1)
+    def test_large_numeric_change_fails(self):
+        # same text, one value 50% larger: a real numeric regression must not pass
+        got = self.text.replace('P= 27.19', 'P= 40.785', 1)
         result, out = report(self.text, got)
-        self.assertEqual(result['verdict'], 'TAILS')
-        self.assertEqual(rerun.exit_code(result), 0)
-        self.assertIn('warning: not a last-digit tail', out)
-        self.assertIn('27.19 -> 99.99', out)
+        self.assertEqual(result['verdict'], 'MISMATCH')
+        self.assertEqual(rerun.exit_code(result), 1)
+        self.assertIn('1 number beyond the 1e-09 tolerance', out)
+        self.assertIn('largest relative difference', out)
+        line = next(l for l in self.text.splitlines() if 'P= 27.19' in l)
+        self.assertIn(line, out)  # full line context
+        self.assertIn('27.19 -> 40.785', out)
 
     def test_real_text_difference_fails(self):
         got = self.text.replace('thrust=mirror', 'thrust=constant', 1)

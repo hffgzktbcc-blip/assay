@@ -14,11 +14,12 @@ Comparison rule (fixed before the run; see SPEC.md "Flow: run, compare, control"
 - The strict SHA-256 of the whole output is always reported as one result.
 - Line by line, the non-numeric text must match exactly.
 - Numbers inside a line are compared with relative tolerance 1e-9 (absolute 1e-12 at zero).
-- Text differs anywhere, or the line count differs: MISMATCH, exit 1.
-- Text matches everywhere but numbers differ beyond the tolerance: SAME VERDICT, NUMERIC TAILS DIFFER
-  (with the count and the largest relative difference), exit 0. The check prints its verdicts as
-  words (PASS / no / OK), so a number that moved far enough to change a verdict would change a word
-  too and would be caught as MISMATCH.
+- Text differs anywhere, the line count differs, or any number differs beyond the tolerance:
+  MISMATCH, exit 1.
+- Text matches everywhere and every number is within the tolerance: SAME VERDICT, NUMERIC TAILS
+  DIFFER (with the count), exit 0. The check prints its verdicts as words (PASS / no / OK), so the
+  printed verdict is unchanged; only the numeric tails moved.
+- No difference at all: MATCH.
 
 Exit status: 0 MATCH or SAME VERDICT, 1 MISMATCH, 2 the pin is wrong (check.py changed since the receipt).
 """
@@ -39,9 +40,6 @@ REL_TOL = 1e-9
 ABS_TOL = 1e-12
 NUMBER = re.compile(r'[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?')
 MAX_DIFF_LINES = 10
-# One last printed digit is at most ~1e-2 relative in this output (3 significant digits); beyond
-# that a numeric difference is no longer a display tail, even though the text verdict is unchanged.
-TAIL_LIMIT = 1e-2
 
 
 def sha(data):
@@ -112,14 +110,15 @@ def structured(expected_text, got_text):
                            'note': 'line count differs: expected %d, got %d'
                                    % (len(expected), len(got))})
     numbers = [n for diff in numeric_diffs for n in diff['numbers']]
-    if text_diffs:
+    beyond = [n for n in numbers if not n['within_tolerance']]
+    if text_diffs or beyond:
         verdict = 'MISMATCH'
-    elif any(not n['within_tolerance'] for n in numbers):
+    elif numbers:
         verdict = 'TAILS'
     else:
         verdict = 'MATCH'
     return {'verdict': verdict, 'text': text_diffs, 'numeric': numeric_diffs,
-            'numbers': numbers,
+            'numbers': numbers, 'beyond': beyond,
             'lines': len(expected),
             'largest': max([n['relative'] for n in numbers] or [0.0])}
 
@@ -130,21 +129,21 @@ def exit_code(result):
 
 def describe(result):
     if result['verdict'] == 'MISMATCH':
-        return 'MISMATCH: %d line%s %s in text' % (
-            len(result['text']), '' if len(result['text']) == 1 else 's',
-            'differs' if len(result['text']) == 1 else 'differ')
-    if not result['numbers']:
-        return 'MATCH: every line and every number is equal (%d line%s)' % (
-            result['lines'], '' if result['lines'] == 1 else 's')
-    if result['verdict'] == 'MATCH':
-        return 'MATCH: text identical; %d number%s differ within the %g tolerance' % (
-            len(result['numbers']), '' if len(result['numbers']) == 1 else 's', REL_TOL)
-    return ('SAME VERDICT, NUMERIC TAILS DIFFER (%d number%s on %d line%s; '
-            'largest relative difference %.1e%s)' % (
-                len(result['numbers']), '' if len(result['numbers']) == 1 else 's',
-                len(result['numeric']), '' if len(result['numeric']) == 1 else 's',
-                result['largest'],
-                '' if result['largest'] <= TAIL_LIMIT else '; warning: not a last-digit tail'))
+        parts = []
+        if result['text']:
+            parts.append('%d line%s %s in text' % (
+                len(result['text']), '' if len(result['text']) == 1 else 's',
+                'differs' if len(result['text']) == 1 else 'differ'))
+        if result['beyond']:
+            parts.append('%d number%s beyond the %g tolerance (largest relative difference %.1e)' % (
+                len(result['beyond']), '' if len(result['beyond']) == 1 else 's',
+                REL_TOL, result['largest']))
+        return 'MISMATCH: ' + '; '.join(parts)
+    if result['verdict'] == 'TAILS':
+        return ('SAME VERDICT, NUMERIC TAILS DIFFER (%d number%s within the %g tolerance)'
+                % (len(result['numbers']), '' if len(result['numbers']) == 1 else 's', REL_TOL))
+    return 'MATCH: every line and every number is equal (%d line%s)' % (
+        result['lines'], '' if result['lines'] == 1 else 's')
 
 
 def first_difference_column(expected, got):
@@ -170,7 +169,8 @@ def print_diffs(result):
             print('    first difference at column %d (%s)'
                   % (first_difference_column(diff['expected'], diff['got']) + 1, diff['note']))
         shown += 1
-    for diff in result['numeric']:
+    for diff in sorted(result['numeric'],
+                       key=lambda d: (all(n['within_tolerance'] for n in d['numbers']), d['line'])):
         if shown == MAX_DIFF_LINES:
             print('  ... and %d more differing lines (not shown)' % (total - shown))
             return
@@ -218,11 +218,13 @@ def control():
     row = next(line for line in lines if 'P=' in line and 'D=' in line and 'miss=' in line)
     first = next(m for m in NUMBER.finditer(row) if '.' in m.group() and float(m.group()) != 0)
     value = float(first.group())
-    tail = row[:first.start()] + '%.12g' % (value * (1 + 1e-6)) + row[first.end():]
+    tail = row[:first.start()] + '%.15g' % (value * (1 + 1e-12)) + row[first.end():]
+    bigger = row[:first.start()] + '%.12g' % (value * 1.5) + row[first.end():]
     changed = row.replace('mirror', 'constant', 1) if 'mirror' in row else row.replace('P=', 'Q=', 1)
     cases = [
         ('known-good row', row, row, 'MATCH'),
-        ('float tail (1e-6 relative)', row, tail, 'TAILS'),
+        ('float tail (1e-12 relative, within tolerance)', row, tail, 'TAILS'),
+        ('numeric change (50% larger, beyond tolerance)', row, bigger, 'MISMATCH'),
         ('changed text', row, changed, 'MISMATCH'),
     ]
     ok = True
