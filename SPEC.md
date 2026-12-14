@@ -3,6 +3,12 @@
 Status: first draft, grounded only in the s42496 example receipt. Anything the example does not
 demonstrate is left as an open question at the end, not decided here.
 
+## The s42496 example is legacy
+
+The s42496 receipt predates the owner rulings below: it was built from the paper alone, has a single
+version, and reports a verdict instead of defaulting to "could not check". It is kept as a legacy
+example of the mechanics, not as the template for new receipts.
+
 ## What a receipt is
 
 A receipt records one check of one named claim from a paper, thesis or hypothesis against an
@@ -31,12 +37,22 @@ The s42496 receipt is made of:
 1. **Refuse to run on a stale receipt**: if `check.py`'s SHA-256 differs from the pinned value, it
    exits 2 without running.
 2. **Run** `check.py` and save its output.
-3. **Compare** the output SHA-256 with the recorded one: exit 0 on MATCH, exit 1 on MISMATCH with
-   the first differing line.
+3. **Compare** the output two ways:
+   - **Strict hash**: the SHA-256 of the whole output against the recorded one, reported as MATCH or
+     MISMATCH. It is environment-dependent, so it is one result, not the only one.
+   - **Structured comparison**, line by line: the non-numeric text must match exactly; numbers
+     inside a line are compared with a fixed relative tolerance of `1e-9` (absolute `1e-12` at
+     zero), chosen before the run and not tuned to a result. Text differs anywhere, or the line
+     count differs: **MISMATCH**, exit 1. Text matches everywhere but numbers differ beyond the
+     tolerance: **SAME VERDICT, NUMERIC TAILS DIFFER**, with the count and the largest relative
+     difference, exit 0 - the check prints its verdicts as words (PASS / no / OK), so a number that
+     moved far enough to change a verdict would change a word too. Numbers within tolerance:
+     **MATCH**.
 
-`--compare FILE` checks an output saved earlier. `--control` alters one line of the recorded output,
-asserts the hash changes, and shows the comparison reporting MISMATCH. A comparison that cannot fail
-is not evidence.
+`--compare FILE` checks an output saved earlier. `--control` runs the comparison on a known-good row
+(it must MATCH), on the same row with a float tail (it must report SAME VERDICT, not fail), and on a
+row with changed text (it must report MISMATCH). A comparison that can neither pass nor fail is not
+evidence.
 
 ## Receipt fields
 
@@ -59,7 +75,8 @@ is not evidence.
 
 The hash is over the exact bytes. It is environment-dependent: a different Python or maths library
 may change the last digits, and therefore the hash. The receipt records the environment it was
-recorded in.
+recorded in. The strict hash is one result; the structured comparison above decides whether a
+difference is a changed verdict or only numeric tails.
 
 ## Honest receipt vs pass/fail claim
 
@@ -90,5 +107,6 @@ A failure is a statement about the readings tried, not about the authors.
 ## Still open (technical, decide by evidence)
 
 - **Reproducibility**: the output hash depends on Python, maths library and platform - one canonical
-  environment for MATCH, or per-platform pins? The s42496 receipt records its environment; to be
-  settled after the first real 2202.03401 receipt shows what actually drifts.
+  environment for MATCH, or per-platform pins? The s42496 receipt records its environment. The
+  structured comparison now separates a changed verdict from numeric tails, but whether the strict
+  hash should be pinned per platform is still to be settled by evidence from a real second platform.

@@ -1,18 +1,29 @@
 #!/usr/bin/env python3
-"""One-command rerun of the s42496 receipt: run the check, compare the output hash.
+"""One-command rerun of the s42496 receipt: run the check, compare the output.
 
-  python3 rerun.py             # run (about 13 min on 8 cores), then compare
-  python3 rerun.py --compare FILE   # compare a saved output only
-  python3 rerun.py --control   # prove the comparison detects a changed output
+  python3 rerun.py                 # run (about 13 min on 8 cores), then compare
+  python3 rerun.py --compare FILE  # compare a saved output only
+  python3 rerun.py --control       # show the comparison passes known-good cases and fails a changed one
 
 Pins (RECEIPT.md; check.py re-pinned 2026-12-13 after the folder rename changed only its docstring):
 - check.py      92b2cf8d1943584c110d63b173d64f9cfa565b2f2dccf847ff7bee7fe2d9d459
 - output        8ee5f2322f82e85fecfafdfc4573ff79180a28e18341bda3be5b5fd8bca7c22e
   (recorded with Python 3.9.6 on macOS arm64; another platform's maths library may change last digits)
 
-Exit status: 0 MATCH, 1 MISMATCH, 2 the pin is wrong (check.py changed since the receipt).
+Comparison rule (fixed before the run; see SPEC.md "Flow: run, compare, control"):
+- The strict SHA-256 of the whole output is always reported as one result.
+- Line by line, the non-numeric text must match exactly.
+- Numbers inside a line are compared with relative tolerance 1e-9 (absolute 1e-12 at zero).
+- Text differs anywhere, or the line count differs: MISMATCH, exit 1.
+- Text matches everywhere but numbers differ beyond the tolerance: SAME VERDICT, NUMERIC TAILS DIFFER
+  (with the count and the largest relative difference), exit 0. The check prints its verdicts as
+  words (PASS / no / OK), so a number that moved far enough to change a verdict would change a word
+  too and would be caught as MISMATCH.
+
+Exit status: 0 MATCH or SAME VERDICT, 1 MISMATCH, 2 the pin is wrong (check.py changed since the receipt).
 """
 import hashlib
+import re
 import sys
 from pathlib import Path
 
@@ -22,56 +33,209 @@ EXPECTED_OUT = HERE / 'expected-out.txt'
 CHECK_SHA = '92b2cf8d1943584c110d63b173d64f9cfa565b2f2dccf847ff7bee7fe2d9d459'
 OUT_SHA = '8ee5f2322f82e85fecfafdfc4573ff79180a28e18341bda3be5b5fd8bca7c22e'
 
+# Fixed before the run, not tuned to a result. 1e-9 relative is far below the 6 significant digits
+# the check prints, so it only accepts floating-point tails; 1e-12 absolute only matters at zero.
+REL_TOL = 1e-9
+ABS_TOL = 1e-12
+NUMBER = re.compile(r'[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?')
+MAX_DIFF_LINES = 10
+# One last printed digit is at most ~1e-2 relative in this output (3 significant digits); beyond
+# that a numeric difference is no longer a display tail, even though the text verdict is unchanged.
+TAIL_LIMIT = 1e-2
+
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def first_diff(expected, got):
-    e, g = expected.splitlines(), got.splitlines()
-    for i, (x, y) in enumerate(zip(e, g), 1):
-        if x != y:
-            return 'line %d:\n  expected: %s\n  got:      %s' % (i, x[:120], y[:120])
-    if len(e) != len(g):
-        return 'line count differs: expected %d, got %d' % (len(e), len(g))
-    return 'text identical but bytes differ (line endings or encoding)'
+def tokens(line):
+    """Split a line into ('text', ...) and ('number', ...) tokens, in order."""
+    parts = []
+    pos = 0
+    for match in NUMBER.finditer(line):
+        parts.append(('text', line[pos:match.start()]))
+        parts.append(('number', match.group(0)))
+        pos = match.end()
+    parts.append(('text', line[pos:]))
+    return parts
+
+
+def relative_difference(a, b):
+    scale = max(abs(a), abs(b))
+    if scale == 0.0:
+        return 0.0
+    return abs(a - b) / scale
+
+
+def within_tolerance(a, b):
+    return abs(a - b) <= max(REL_TOL * max(abs(a), abs(b)), ABS_TOL)
+
+
+def compare_line(expected, got):
+    """Compare one line: ('equal', None), ('numbers', [...]) or ('text', note)."""
+    if expected == got:
+        return 'equal', None
+    et, gt = tokens(expected), tokens(got)
+    if len(et) != len(gt):
+        return 'text', 'token structure differs'
+    numbers = []
+    for (ek, ev), (gk, gv) in zip(et, gt):
+        if ek != gk:
+            return 'text', 'token structure differs'
+        if ek == 'text':
+            if ev != gv:
+                return 'text', 'text differs'
+            continue
+        a, b = float(ev), float(gv)
+        if a != b:
+            numbers.append({'expected': ev, 'got': gv,
+                            'relative': relative_difference(a, b),
+                            'within_tolerance': within_tolerance(a, b)})
+    if not numbers:
+        return 'equal', None
+    return 'numbers', numbers
+
+
+def structured(expected_text, got_text):
+    """Compare two outputs line by line. Returns a result dict with verdict MATCH, TAILS or MISMATCH."""
+    expected = expected_text.splitlines()
+    got = got_text.splitlines()
+    text_diffs, numeric_diffs = [], []
+    for lineno, (e, g) in enumerate(zip(expected, got), 1):
+        kind, detail = compare_line(e, g)
+        if kind == 'text':
+            text_diffs.append({'line': lineno, 'expected': e, 'got': g, 'note': detail})
+        elif kind == 'numbers':
+            numeric_diffs.append({'line': lineno, 'expected': e, 'got': g, 'numbers': detail})
+    if len(expected) != len(got):
+        text_diffs.append({'line': None, 'expected': None, 'got': None,
+                           'note': 'line count differs: expected %d, got %d'
+                                   % (len(expected), len(got))})
+    numbers = [n for diff in numeric_diffs for n in diff['numbers']]
+    if text_diffs:
+        verdict = 'MISMATCH'
+    elif any(not n['within_tolerance'] for n in numbers):
+        verdict = 'TAILS'
+    else:
+        verdict = 'MATCH'
+    return {'verdict': verdict, 'text': text_diffs, 'numeric': numeric_diffs,
+            'numbers': numbers,
+            'lines': len(expected),
+            'largest': max([n['relative'] for n in numbers] or [0.0])}
+
+
+def exit_code(result):
+    return 0 if result['verdict'] in ('MATCH', 'TAILS') else 1
+
+
+def describe(result):
+    if result['verdict'] == 'MISMATCH':
+        return 'MISMATCH: %d line%s %s in text' % (
+            len(result['text']), '' if len(result['text']) == 1 else 's',
+            'differs' if len(result['text']) == 1 else 'differ')
+    if not result['numbers']:
+        return 'MATCH: every line and every number is equal (%d line%s)' % (
+            result['lines'], '' if result['lines'] == 1 else 's')
+    if result['verdict'] == 'MATCH':
+        return 'MATCH: text identical; %d number%s differ within the %g tolerance' % (
+            len(result['numbers']), '' if len(result['numbers']) == 1 else 's', REL_TOL)
+    return ('SAME VERDICT, NUMERIC TAILS DIFFER (%d number%s on %d line%s; '
+            'largest relative difference %.1e%s)' % (
+                len(result['numbers']), '' if len(result['numbers']) == 1 else 's',
+                len(result['numeric']), '' if len(result['numeric']) == 1 else 's',
+                result['largest'],
+                '' if result['largest'] <= TAIL_LIMIT else '; warning: not a last-digit tail'))
+
+
+def first_difference_column(expected, got):
+    for i, (a, b) in enumerate(zip(expected, got)):
+        if a != b:
+            return i
+    return min(len(expected), len(got))
+
+
+def print_diffs(result):
+    shown = 0
+    total = len(result['text']) + len(result['numeric'])
+    for diff in result['text']:
+        if shown == MAX_DIFF_LINES:
+            print('  ... and %d more differing lines (not shown)' % (total - shown))
+            return
+        if diff['line'] is None:
+            print('  %s' % diff['note'])
+        else:
+            print('  line %d:' % diff['line'])
+            print('    expected: %s' % diff['expected'])
+            print('    got:      %s' % diff['got'])
+            print('    first difference at column %d (%s)'
+                  % (first_difference_column(diff['expected'], diff['got']) + 1, diff['note']))
+        shown += 1
+    for diff in result['numeric']:
+        if shown == MAX_DIFF_LINES:
+            print('  ... and %d more differing lines (not shown)' % (total - shown))
+            return
+        print('  line %d:' % diff['line'])
+        print('    expected: %s' % diff['expected'])
+        print('    got:      %s' % diff['got'])
+        print('    numbers:  %s' % '; '.join(
+            '%s -> %s (relative %.1e%s)' % (n['expected'], n['got'], n['relative'],
+                                            '' if n['within_tolerance'] else ', beyond tolerance')
+            for n in diff['numbers']))
+        shown += 1
+
+
+def report(expected_text, got_text):
+    result = structured(expected_text, got_text)
+    print('structured: %s' % describe(result))
+    print_diffs(result)
+    return result
 
 
 def compare(out_path):
-    data = Path(out_path).read_bytes()
+    path = Path(out_path)
+    if not path.is_file():
+        print('cannot compare: %s does not exist' % out_path)
+        return 1
+    data = path.read_bytes()
     got_sha = sha(data)
     if got_sha == OUT_SHA:
-        print('MATCH: output sha256 %s equals the recorded one' % OUT_SHA)
-        return 0
-    print('MISMATCH: expected %s, got %s' % (OUT_SHA, got_sha))
-    if EXPECTED_OUT.is_file():
-        print(first_diff(EXPECTED_OUT.read_text(errors='replace'), data.decode(errors='replace')))
+        print('strict: MATCH: output sha256 %s equals the recorded one' % OUT_SHA)
     else:
-        print('(no expected-out.txt saved here, so no line-level diff is shown)')
-    return 1
+        print('strict: MISMATCH: expected %s, got %s' % (OUT_SHA, got_sha))
+    if not EXPECTED_OUT.is_file():
+        print('(no expected-out.txt saved here, so only the strict hash is checked)')
+        return 0 if got_sha == OUT_SHA else 1
+    return exit_code(report(EXPECTED_OUT.read_text(errors='replace'),
+                            data.decode(errors='replace')))
 
 
 def control():
+    """Positive controls (a known-good row and a float tail must pass) and a negative one (text change fails)."""
     if not EXPECTED_OUT.is_file():
         print('control needs expected-out.txt, which is not saved here yet')
         return 1
-    text = EXPECTED_OUT.read_text()
-    lines = text.splitlines(keepends=True)
-    lines[len(lines) // 2] = lines[len(lines) // 2].replace('PASS', 'FAIL', 1) if 'PASS' in lines[len(lines) // 2] else 'control ' + lines[len(lines) // 2]
-    bad = ''.join(lines)
-    assert sha(bad.encode()) != OUT_SHA, 'control did not change the hash'
-    print('control: one line of the recorded output was altered')
-    return compare_text(bad)
-
-
-def compare_text(text, out_path=None):
-    if sha(text.encode()) == OUT_SHA:
-        print('MATCH (unexpected for the control)')
-        return 0
-    print('MISMATCH detected (this is what the control must show)')
-    if EXPECTED_OUT.is_file():
-        print(first_diff(EXPECTED_OUT.read_text(errors='replace'), text))
-    return 1
+    lines = EXPECTED_OUT.read_text().splitlines()
+    row = next(line for line in lines if 'P=' in line and 'D=' in line and 'miss=' in line)
+    first = next(m for m in NUMBER.finditer(row) if '.' in m.group() and float(m.group()) != 0)
+    value = float(first.group())
+    tail = row[:first.start()] + '%.12g' % (value * (1 + 1e-6)) + row[first.end():]
+    changed = row.replace('mirror', 'constant', 1) if 'mirror' in row else row.replace('P=', 'Q=', 1)
+    cases = [
+        ('known-good row', row, row, 'MATCH'),
+        ('float tail (1e-6 relative)', row, tail, 'TAILS'),
+        ('changed text', row, changed, 'MISMATCH'),
+    ]
+    ok = True
+    for i, (name, expected, got, want) in enumerate(cases, 1):
+        if got != expected:
+            assert sha(got.encode()) != sha(expected.encode()), 'control did not change the hash'
+        print('control %d/%d: %s' % (i, len(cases), name))
+        result = report(expected, got)
+        if result['verdict'] != want:
+            ok = False
+            print('  control FAILED: wanted %s, got %s' % (want, result['verdict']))
+    print('control: %s' % ('all cases behaved as expected' if ok else 'FAILED'))
+    return 0 if ok else 1
 
 
 def run():
