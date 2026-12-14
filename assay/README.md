@@ -6,8 +6,8 @@ Standard library only. Run it from the repository root:
     python3 -m assay.cli run --check <id> --targets native,ounce-core --jobs 2
     python3 -m assay.cli compare --check <id> --targets native,ounce-core
 
-A check is `checks/<id>/check.json` with its script beside it (no checks are in this repository
-yet; point `--checks-dir` at an absolute path):
+A check is `checks/<id>/check.json` with its script beside it; `--checks-dir` picks another folder
+(give an absolute path). The checks that ship here are listed in [checks/README.md](../checks/README.md):
 
 ```json
 {
