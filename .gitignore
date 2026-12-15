@@ -11,3 +11,5 @@ checks/2202.03401-fit/fit_window.csv
 docker-ctx/*/fit_window.csv
 checks/paper-2605.19850/data/
 checks/paper-2610.19328/repo/
+examples/retracted-majorana/data/
+examples/retracted-majorana/out.txt
