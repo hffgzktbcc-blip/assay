@@ -125,7 +125,7 @@ class StructuredComparison(unittest.TestCase):
 
 
 class VerdictComparison(unittest.TestCase):
-    """--verdicts gates CI: the words of every line must match, the numbers may not."""
+    """--verdicts gates CI and the default rerun: words exact, numbers bounded."""
 
     def setUp(self):
         self.text = rerun.EXPECTED_OUT.read_text()
@@ -156,12 +156,32 @@ class VerdictComparison(unittest.TestCase):
         self.assertNotIn('|', self.text.rstrip('\n').splitlines()[-1])
 
     def test_platform_numeric_drift_still_passes(self):
-        # the miss distances move by up to 76 m between platforms; the words do not
+        # the one real Linux run moved miss(own P) by up to 76 m (0.076 km); the bound is 0.1 km
         drifted = self.text.replace('miss(own P)=0.021', 'miss(own P)=0.097', 1)
         self.assertNotEqual(drifted, self.text)
         code, out = self.compare_verdicts(drifted)
         self.assertEqual(code, 0, out)
         self.assertIn('verdicts: MATCH', out)
+
+    def test_large_miss_change_fails_under_verdicts(self):
+        # beyond the 0.1 km miss(own P) bound: a real numeric change must not pass
+        got = self.text.replace('miss(own P)=0.021', 'miss(own P)=5.021', 1)
+        self.assertNotEqual(got, self.text)
+        code, out = self.compare_verdicts(got)
+        self.assertEqual(code, 1, out)
+        self.assertIn('verdicts: MISMATCH', out)
+        self.assertIn('beyond the platform bound', out)
+        self.assertIn('0.021 -> 5.021', out)
+
+    def test_large_other_numeric_change_fails_under_verdicts(self):
+        # outside miss(own P) the strict tolerance applies: +50% on P must not pass
+        got = self.text.replace('P= 27.19', 'P= 40.785', 1)
+        self.assertNotEqual(got, self.text)
+        code, out = self.compare_verdicts(got)
+        self.assertEqual(code, 1, out)
+        self.assertIn('verdicts: MISMATCH', out)
+        self.assertIn('beyond the platform bound', out)
+        self.assertIn('27.19 -> 40.785', out)
 
     def test_changed_verdict_word_fails(self):
         got = self.text.replace(' km no\n', ' km PASS\n', 1)
