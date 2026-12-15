@@ -1,0 +1,20 @@
+FIRAS CMB monopole spectrum check
+Paper: Fixsen et al., ApJ 473, 576 (1996), doi:10.1086/178173
+       Fixsen & Mather, ApJ 581, 817 (2002), doi:10.1086/344402
+Data:  NASA LAMBDA firas_monopole_spec_v1.txt (Table 4), fetched by fetch_data.py
+Inputs (SHA-256 verified):
+  firas_monopole_spec_v1.txt     sha256 ok
+Rule (CLAIMS.md, fixed before this recorded run):
+  C1  fit I = A*B(nu,T) by weighted least squares; PASS iff |T - 2.725| <= 0.005 K
+  C2  chi2/dof of that fit <= 2 (the spectrum is a blackbody within the errors)
+  C3  published residual column (col 3) against its errors (col 4): chi2/dof <= 2
+Fits (43 points, 2.27-21.33 cm^-1):
+  C1  T = 2.725009 K +/- 0.000030 (1 sigma)  A = 1.00001 +/- 4.24e-05  |T-2.725| = 0.000009  PASS
+  C2  chi2 = 45.04 / 41 dof = 1.099  PASS
+  C3  residuals: chi2 = 45.03 / 43 dof = 1.047  PASS
+Controls (exact identities of the fit):
+  PC-1 every intensity x10: T = 2.725009 K  PASS (T must not move)
+  NC-1 every frequency x1.10: T = 2.997509 K  FAIL (T must scale by 1.10)
+VERDICT: the released FIRAS monopole spectrum is a blackbody at T = 2.725009 K, consistent with
+         the paper's 2.725 K (1996: 2.728 +/- 0.004 K, 95%); residuals are consistent with zero.
+Scope: this checks the released spectrum product (Table 4), not the raw interferograms; a match is evidence, not proof.

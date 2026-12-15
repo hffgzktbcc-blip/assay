@@ -78,3 +78,21 @@ Result: claims C1-C3, C5 and C8 pass and the negative
 control passes; C4, C6 and C7 (three sine amplitudes) do not meet the pre-registered rule, because Table 6 quotes
 posterior medians and this check reports least-squares optima. They stay as FAIL with the numbers printed; the
 check does not say the paper is right or wrong. A match is evidence, not proof.
+
+## `paper-firas-1996` (a paper check, not a runner check)
+
+An independent check of the COBE/FIRAS CMB monopole spectrum (Fixsen et al. 1996, ApJ 473, 576;
+Fixsen & Mather 2002, ApJ 581, 817): it refits the released 43-point spectrum with a Planck
+function and tests the published residual column against its errors.
+Claims and tolerances: `paper-firas-1996/CLAIMS.md`.
+
+```
+python3 checks/paper-firas-1996/fetch_data.py   # downloads the LAMBDA spectrum file, refuses unless its SHA-256 matches
+python3 checks/paper-firas-1996/check.py         # standard library only; under 1 s
+```
+
+The data (2.4 kB) is **not** stored here; `data/` is git-ignored. Result: C1-C3 PASS,
+T = 2.725009 K against the paper's 2.725 K. The controls are exact identities of the fit:
+scaling every intensity leaves T unchanged (PC-1 PASS), scaling every frequency by 1.10 moves
+T to 2.997509 K (NC-1 FAIL, as required), so `--control` prints FLIP OK. It does not test the
+paper's mu/y limits, the dipole or the raw interferograms. A match is evidence, not proof.
