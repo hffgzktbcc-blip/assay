@@ -1,0 +1,27 @@
+Retracted Majorana conductance check
+Paper: Zhang et al., Nature 556, 74-79 (2018), doi:10.1038/nature26142;
+       retracted Nature 591, E30 (2021), doi:10.1038/s41586-021-03373-x
+Data:  Zenodo 4545577 (doi:10.5281/zenodo.4545577), CC-BY-4.0, fetched by fetch_data.py
+Inputs (SHA-256 verified):
+  Raw_data/Fig_2a_raw.txt                          sha256 ok
+  Raw_data/Fig_1b_raw.txt                          sha256 ok
+  Raw_data/Extended_Data_Fig_4b_raw.txt            sha256 ok
+  Raw_data/Unpublished_DeviceA_Tunnel-gate_raw.txt sha256 ok
+  Raw_data/Note_for_raw_data.xlsx                  sha256 ok
+  Processed_data/Fig_2a.txt                        sha256 ok
+Unit: column dI/dV(2e^2/h): 1.0 = 2e^2/h (one quantum).
+  Processed_data/Fig_2a.txt spans -0.0003..1.0696, never reaching 2.0: 1.0 is the 2e^2/h plateau.
+  v_ex=5.657 uV  Rs_orig=17800 ohm  zero-bias grid point V=0.002 mV
+Rule (CLAIMS.md, fixed before this recorded run):
+  G0 = zero-bias conductance per tunnel gate; plateau P = mean of G0 over gates
+  with G0 >= 0.95 inside [-8.1825, -7.6125] V; reproduce iff |P-1| <= 0.02.
+Lock-in mapping refit from the authors' four datasets: a=0.087288 b=0.976903
+Positive control (paper's original calibration):
+  original method, Rs_orig           plateau gates= 34  P=0.9975  |P-1|=0.0025  PASS
+Negative control (X and Y scaled by 0.5, original method):
+  half signal                        plateau gates=  0  P=    n/a  |P-1|=   n/a  FAIL (no gate reaches 0.95)
+Retracted-claim check (authors' own recalibrated method, same unchanged rule):
+  recalibrated method, Rs=17152      plateau gates= 44  P=1.0611  |P-1|=0.0611  FAIL
+VERDICT: the printed 2e^2/h plateau is NOT reproduced by the authors' own
+         recalibration: P=1.0611, 6.1% above 2e^2/h (rule allows 2%).
+Scope: this is about the printed conductance plateau only, not about the authors.
