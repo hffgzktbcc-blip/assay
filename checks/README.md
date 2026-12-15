@@ -54,3 +54,21 @@ rerun on 15 Dec 2026 (numpy 2.0.2, pandas 2.3.3, scipy 1.13.1) printed the same 
 PASS 9, FAIL 1, could not check 1 of 11. The one FAIL is the pre-registered negative control, which did
 not flip; it is kept on record, not hidden. The GMAT sweep itself is not rerun, so this tests the
 paper's statistics on its released output, not its orbit propagation. A match is evidence, not proof.
+
+## `paper-2610.19328` (a paper check, not a runner check)
+
+An independent check of Tables 4-6 of Wu et al. (2026), "ExoEcho III: a JWST survey for transit
+timing variations of 37 exoplanets", arXiv 2610.19328: it refits the authors' released timing tables
+under their linear, quadratic and sine models. Claims and tolerances: `paper-2610.19328/CLAIMS.md`.
+
+```
+python3 checks/paper-2610.19328/fetch_repo.py     # sparse clone of the authors' TTV/ at a pinned commit (~1.6 GB)
+python3 checks/paper-2610.19328/check.py          # needs numpy and scipy; ~10 s
+```
+
+The authors' repository is **not** stored here; `repo/` is git-ignored and `fetch_repo.py` refuses
+unless HEAD is the pinned commit. `check-output.txt` is the 14 Dec 2026 output, and a rerun on
+15 Dec 2026 (numpy 2.0.2, scipy 1.13.1) printed the same bytes. Result: claims C1-C3, C5 and C8 pass and the negative
+control passes; C4, C6 and C7 (three sine amplitudes) do not meet the pre-registered rule, because Table 6 quotes
+posterior medians and this check reports least-squares optima. They stay as FAIL with the numbers printed; the
+check does not say the paper is right or wrong. A match is evidence, not proof.

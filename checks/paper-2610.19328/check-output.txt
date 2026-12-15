@@ -1,0 +1,248 @@
+INDEPENDENT CHECK OF arXiv:2610.19328 (Wu et al. 2026)
+Claims C1-C8, pre-registered tolerances from CLAIMS.md
+Method: weighted least squares (scipy.optimize.least_squares) with the
+authors' cumulative model recursions; see script docstring for all choices.
+
+Dataset identity used: All=timings1/, No ground=timings2/, Only own=timings3/
+(The brief's All=timings/ mapping is contradicted by README, Table 4 N and
+the released posteriors.json; see C2_INITIAL side check.)
+
+==============================================================================
+C1: 84 JWST transit times of 37 planets (Sec. II, Table 3)
+==============================================================================
+  JWST-labelled rows in timings/ : 84   (paper: 84)
+  planet timing files            : 37   (paper: 37)
+  status: PASS
+
+==============================================================================
+C2: linear ephemerides (Table 4), weighted LSQ on 'All' = timings1/
+==============================================================================
+  planet             N Nok         dt0     tol_t0           dP      tol_P  status
+  GJ 1214 b          3  True    5.96e-08   3.64e-05    -3.47e-10   2.97e-07  PASS
+  GJ 3470 b          2  True   -1.15e-07   2.31e-04     6.89e-07   3.20e-04  PASS
+  HAT-P-12 b        93  True    4.07e-07   2.28e-04    -5.11e-11   1.33e-07  PASS
+  HAT-P-18 b        16  True    3.30e-07   3.32e-04    -7.40e-10   4.85e-07  PASS
+  HAT-P-26 b        27  True   -7.01e-07   2.78e-04     6.51e-10   3.78e-07  PASS
+  HAT-P-65 b         9  True    2.96e-06   1.60e-03    -8.44e-09   6.18e-06  PASS
+  HATS-6 b          23  True   -6.59e-07   6.27e-04     6.69e-10   1.12e-06  PASS
+  HATS-72 b          5  True   -1.57e-06   2.10e-03     4.16e-09   6.24e-06  PASS
+  HATS-75 b          3  True   -5.49e-08   4.94e-05     1.15e-08   2.35e-05  PASS
+  HD 189733 b       37  True    5.34e-07   1.87e-04    -4.72e-10   6.81e-08  PASS
+  K2-18 b            5  True    1.19e-06   5.87e-04    -1.60e-07   4.76e-05  PASS
+  KELT-7 b          54  True    4.80e-08   4.60e-04     1.65e-10   3.66e-07  PASS
+  Kepler-12 b        2  True    1.39e-07   1.15e-04    -4.12e-09   1.01e-05  PASS
+  NGTS-2 b          10  True   -7.16e-07   8.39e-04     1.15e-09   1.72e-06  PASS
+  TOI-134 b          3  True    7.78e-08   5.31e-04     1.94e-09   5.06e-05  PASS
+  TOI-260 b          2  True   -3.53e-06   3.53e-04     4.61e-06   4.83e-04  PASS
+  TOI-3757 b         2  True    2.28e-08   3.62e-05     2.33e-08   4.97e-05  PASS
+  TOI-3984 Ab        3  True   -8.61e-08   3.48e-05     2.30e-09   4.48e-06  PASS
+  TOI-5205 b         3  True   -1.26e-08   1.23e-05     9.78e-09   9.38e-06  PASS
+  TrES-4 b          41  True    5.55e-07   1.19e-03     4.72e-10   7.99e-07  PASS
+  WASP-107 b        11  True    1.45e-07   1.36e-04    -3.15e-10   3.69e-07  PASS
+  WASP-121 b        79  True    2.98e-08   1.26e-04    -1.30e-10   6.86e-08  PASS
+  WASP-15 b         10  True   -1.32e-06   1.06e-03     1.57e-09   8.74e-07  PASS
+  WASP-166 b         2  True    7.26e-06   6.71e-04    -2.62e-06   2.32e-04  PASS
+  WASP-178 b        11  True   -7.14e-07   4.01e-04     5.99e-09   2.33e-06  PASS
+  WASP-17 b         36  True   -4.91e-05   9.52e-04     3.00e-08   5.88e-07  PASS
+  WASP-19 b        198  True    6.21e-07   2.03e-04    -3.51e-10   2.94e-08  PASS
+  WASP-39 b         16  True   -4.30e-07   2.75e-04     1.21e-10   3.27e-07  PASS
+  WASP-43 b        197  True   -3.32e-07   1.60e-04    -1.02e-10   3.06e-08  PASS
+  WASP-52 b         52  True    1.26e-06   4.94e-04    -1.22e-09   2.08e-07  PASS
+  WASP-63 b         23  True   -4.39e-07   4.48e-04     5.51e-10   9.20e-07  PASS
+  WASP-69 b          6  True   -2.61e-06   7.84e-04     4.05e-09   1.06e-06  PASS
+  WASP-80 b         36  True   -1.73e-07   3.54e-04    -1.70e-10   2.80e-07  PASS
+  WASP-96 b         19  True   -3.06e-07   4.87e-04     2.64e-10   1.24e-06  PASS
+
+  summary: PASS 34, FAIL 0, MISSING 0 / 34
+
+==============================================================================
+C2_INITIAL side check: 'All' = timings/ (initial, unfiltered) instead
+==============================================================================
+  N exact: 17/34; full row PASS: 16/34
+  N mismatches: HAT-P-26 b 30 vs 27; HAT-P-65 b 10 vs 9; HATS-6 b 24 vs 23; HATS-72 b 6 vs 5; NGTS-2 b 12 vs 10; TrES-4 b 42 vs 41; WASP-107 b 13 vs 11; WASP-121 b 80 vs 79 ...
+  N exact but t0/P fail: WASP-43 b (dt0 -2.09e-04 / tol 1.16e-04; dP +4.01e-08 / tol 2.26e-08)
+  This is why 'All' is taken as timings1/, not timings/.
+
+==============================================================================
+DATASET IDENTITY VALIDATION vs released posterior_data.csv
+==============================================================================
+  planets with identical T_mid, Uncertainty and Epoch: 34/34  (1039 timing rows)
+  Our epoch rule round((T_mid - min(T_mid))/period0) therefore reproduces the released Epoch column exactly.
+
+==============================================================================
+MODEL VALIDATION: our likelihood at the paper's own parameters
+==============================================================================
+  For each checked row, evaluate the released Table 5/6 parameters in
+  our implementation and compare chi2+ k ln n with the paper's BIC.
+  row                           paper BIC  our BIC at paper params     diff
+  HATS-6 b Pdot All                 12.67                    12.85    +0.18
+  HAT-P-18 b Pdot All               87.05                    87.04    -0.01
+  HAT-P-18 b Pdot No ground         57.30                    57.30    -0.00
+  HAT-P-18 b Sine All               30.73                    30.65    -0.08
+  HAT-P-26 b Sine All              594.35                   594.34    -0.01
+  HAT-P-26 b Sine No ground        542.30                   542.30    -0.00
+  WASP-19 b Sine All               139.46                   138.70    -0.76
+  HD 189733 b Sine No ground        55.29                    54.59    -0.70
+  max |BIC difference| over 8 rows: 0.76 (Table 5/6 parameters are printed rounded, so a small offset is expected; it is far below the dBIC scale of every claim)
+
+==============================================================================
+C3-C7: Table 5 (quadratic) and Table 6 (sine) rows
+==============================================================================
+
+  C3 HATS-6 b (All) quadratic/cumulative Pdot model
+    N=23  paper +230.5 +- 46.8 ms/yr (4.93 sigma, dBIC 20.83)
+    ours  +230.93 +- 47.02 ms/yr (4.91 sigma, dBIC 20.98)  chi2 3.11
+    paper-prior penalty on (t0, P): 0.001 in chi2 (so the wider hard-box bounds are immaterial)
+    |diff| 0.43  tol 23.40  value PASS  Pdot/sig>3 PASS  dBIC>10 PASS
+    status: PASS
+
+  C4 HAT-P-18 b (All) cumulative sine model
+    N=16  paper A=92.9 +- 13.7 s (6.77 sigma, Pttv 142.10, BIC 30.73)
+    ours  A=100.81 +- 11.32 s (8.91 sigma, Pttv 140.02, phi 4.634, chi2 9.49, BIC 23.35)
+    paper-prior penalty on (t0, P): 0.017 in chi2 (so the wider hard-box bounds are immaterial)
+    paper-seeded local refinement: A=100.81 +- 11.32 s, Pttv 140.02, chi2 9.49
+    paper posterior samples (full chain 354558): A 16/50/84 = 85.09/92.91/106.63 s; our A is at percentile 73.2
+    best chi2 in the whole chain: chi2=9.49 at A=100.56 s (ours chi2=9.49)
+    |diff| 7.91 s  tol 6.85 s  value FAIL  A/sig>3 PASS
+    status: FAIL
+
+  C5a HAT-P-18 b (All) quadratic/cumulative Pdot model
+    N=16  paper +81.4 +- 19.5 ms/yr (4.17 sigma, dBIC 14.74)
+    ours  +81.77 +- 19.53 ms/yr (4.19 sigma, dBIC 14.76)  chi2 78.71
+    paper-prior penalty on (t0, P): 0.051 in chi2 (so the wider hard-box bounds are immaterial)
+    |diff| 0.37  tol 9.75  value PASS  Pdot/sig>3 PASS  dBIC>10 PASS
+    status: PASS
+
+  C5b HAT-P-18 b (No ground) quadratic/cumulative Pdot model
+    N=11  paper +168.5 +- 30.9 ms/yr (5.46 sigma, dBIC 27.55)
+    ours  +168.34 +- 30.76 ms/yr (5.47 sigma, dBIC 27.55)  chi2 50.10
+    paper-prior penalty on (t0, P): 0.004 in chi2 (so the wider hard-box bounds are immaterial)
+    |diff| 0.16  tol 15.45  value PASS  Pdot/sig>3 PASS  dBIC>10 PASS
+    status: PASS
+
+  C6 WASP-19 b (All) cumulative sine model
+    N=198  paper A=12.9 +- 3.4 s (3.77 sigma, Pttv 385.24, BIC 139.46)
+    ours  A=15.90 +- 2.70 s (5.88 sigma, Pttv 383.02, phi 4.876, chi2 106.43, BIC 132.87)
+    paper-prior penalty on (t0, P): 0.002 in chi2 (so the wider hard-box bounds are immaterial)
+    paper-seeded local refinement: A=15.90 +- 2.70 s, Pttv 383.02, chi2 106.43
+    paper posterior samples (full chain 417438): A 16/50/84 = 11.02/12.86/16.27 s; our A is at percentile 81.1
+    best chi2 in the whole chain: chi2=106.47 at A=16.39 s (ours chi2=106.43)
+    |diff| 3.00 s  tol 1.70 s  value FAIL  A/sig>3 PASS
+    qualitative: median ground-based timing error 43.2 s; ours A/median = 0.37; A < median -> 'not robust' supported
+    status: FAIL
+
+  C7 HD 189733 b (No ground) cumulative sine model
+    N=29  paper A=2.3 +- 0.4 s (6.01 sigma, Pttv 34.44, BIC 55.29)
+    ours  A=3.43 +- 0.60 s (5.74 sigma, Pttv 34.95, phi 1.154, chi2 26.65, BIC 43.49)
+    paper-prior penalty on (t0, P): 0.000 in chi2 (so the wider hard-box bounds are immaterial)
+    paper-seeded local refinement: A=3.27 +- 0.59 s, Pttv 34.46, chi2 27.78
+    paper posterior samples (full chain 456254): A 16/50/84 = 1.89/2.26/2.63 s; our A is at percentile 91.3
+    best chi2 in the whole chain: chi2=28.21 at A=2.95 s (ours chi2=26.65)
+    |diff| 1.13 s  tol 0.20 s  value FAIL  A/sig>3 PASS
+    status: FAIL
+
+  Additional Table 6 rows requested by the brief (not separate claims):
+
+  EXTRA HAT-P-26 b (All) cumulative sine model
+    N=27  paper A=70.6 +- 10.4 s (6.83 sigma, Pttv 43.02, BIC 594.35)
+    ours  A=49.34 +- 6.12 s (8.06 sigma, Pttv 1.98, phi 1.038, chi2 561.00, BIC 577.48)
+    paper-prior penalty on (t0, P): 0.035 in chi2 (so the wider hard-box bounds are immaterial)
+    note: Pttv=1.98 epochs is a few-epoch (high-frequency) TTV, where aliasing with the observing window is hard to exclude
+    paper-seeded local refinement: A=74.54 +- 8.48 s, Pttv 43.02, chi2 577.57
+    paper posterior samples (full chain 421562): A 16/50/84 = 60.29/70.65/79.94 s; our A is at percentile 2.6
+    best chi2 in the whole chain: chi2=577.59 at A=74.37 s (ours chi2=561.00)
+    |diff| 21.26 s  tol 5.20 s  value FAIL  A/sig>3 PASS
+    status: FAIL
+
+  EXTRA HAT-P-26 b (No ground) cumulative sine model
+    N=15  paper A=88.8 +- 10.0 s (8.84 sigma, Pttv 17.76, BIC 542.30)
+    ours  A=91.25 +- 9.46 s (9.65 sigma, Pttv 17.76, phi 3.749, chi2 528.68, BIC 542.22)
+    paper-prior penalty on (t0, P): 0.002 in chi2 (so the wider hard-box bounds are immaterial)
+    paper-seeded local refinement: A=91.25 +- 9.46 s, Pttv 17.76, chi2 528.68
+    paper posterior samples (full chain 445577): A 16/50/84 = 78.75/88.79/98.37 s; our A is at percentile 60.0
+    best chi2 in the whole chain: chi2=528.70 at A=90.25 s (ours chi2=528.68)
+    |diff| 2.45 s  tol 5.00 s  value PASS  A/sig>3 PASS
+    status: PASS
+
+==============================================================================
+C8: WASP-121 b quadratic on 'Only own' (timings3/)
+==============================================================================
+  N=75  linear BIC 31.86   quadratic BIC 34.64   dBIC -2.78
+  quadratic Pdot = +1.795 +- 1.447 ms/yr (1.24 sigma)
+  paper text (Sec. IV.4.6): Kutluay et al. previously claimed
+    Pdot = 15.1 +- 0.8 ms/yr; with their own homogeneous space-based
+    data the paper reports no significant detection, linear BIC=31.86,
+    quadratic BIC=34.64, sinusoidal BIC=54.04.
+  released posterior Pdot (wasp-121b/3/.../Pdot): 1.793325931774575 ms/yr
+  status: PASS (qualitative no-detection: yes)
+
+==============================================================================
+NEGATIVE CONTROL: perturb one timing of a C2-passing planet
+==============================================================================
+  planet HAT-P-18 b: original row PASS (t0 diff +3.30e-07, P diff -7.40e-10)
+  perturbed row 15 (label JWST, err 1.97e-05 d) by +0.01 d
+  perturbed: t0 diff -8.20e-03 (tol 3.32e-04), P diff +2.45e-05 (tol 4.85e-07)
+  perturbed row FAIL
+  flip to mismatch: YES   status: PASS
+
+==============================================================================
+COMPACT SUMMARY
+==============================================================================
+  claim   check                        paper value                                              our value                                                tol            status
+  ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  C1      JWST times / planets         84 / 37                                                  84 / 37                                                  exact          PASS
+  C2      all Table 4 rows             34 rows                                                  PASS 34/34                                               per-row        PASS
+  DATA    timing/epoch identity vs rel 34 planets                                               34/34 planets, 1039 rows                                 exact          PASS
+  MODEL   BIC at paper parameters      Table 5/6 BIC                                            max |diff| 0.76                                          < 1.0          PASS
+  C3      HATS-6 b All Pdot            +230.5+-46.8 ms/yr, 4.93s, dBIC 20.83                    +230.93+-47.02 ms/yr, 4.91s, dBIC 20.98                  23.40 ms/yr    PASS
+  C4      HAT-P-18 b All sine          A=92.9+-13.7 s, 6.77s                                    A=100.81+-11.32 s, 8.91s                                 6.85 s         FAIL
+  C5a     HAT-P-18 b All Pdot          +81.4+-19.5 ms/yr, 4.17s, dBIC 14.74                     +81.77+-19.53 ms/yr, 4.19s, dBIC 14.76                   9.75 ms/yr     PASS
+  C5b     HAT-P-18 b No ground Pdot    +168.5+-30.9 ms/yr, 5.46s, dBIC 27.55                    +168.34+-30.76 ms/yr, 5.47s, dBIC 27.55                  15.45 ms/yr    PASS
+  C6      WASP-19 b All sine           A=12.9+-3.4 s, 3.77s                                     A=15.90+-2.70 s, 5.88s                                   1.70 s         FAIL
+  C7      HD 189733 b No ground sine   A=2.3+-0.4 s, 6.01s                                      A=3.43+-0.60 s, 5.74s                                    0.20 s         FAIL
+  EXTRA   HAT-P-26 b All sine          A=70.6+-10.4 s, 6.83s                                    A=49.34+-6.12 s, 8.06s                                   5.20 s         FAIL
+  EXTRA   HAT-P-26 b No ground sine    A=88.8+-10.0 s, 8.84s                                    A=91.25+-9.46 s, 9.65s                                   5.00 s         PASS
+  C8      WASP-121 b Pdot (Only own)   quoted 15.1+-0.8; no detection; BIC 31.86/34.64          Pdot +1.79+-1.45 (1.24s), BIC 31.86 vs 34.64             qualitative    PASS
+  NC      HAT-P-18 b +0.01 d on one JW C2 row passes                                            perturbed row fails                                      flip           PASS
+
+==============================================================================
+PER-CLAIM VERDICT
+==============================================================================
+  supporting checks (not claims):
+  DATA  PASS  timing/epoch identity vs the released fit inputs
+  MODEL PASS  BIC reproduction at the paper's own parameters
+  claims:
+  C1  PASS  sample size
+  C2  PASS  linear ephemerides, 34 rows
+  C3  PASS  HATS-6 b long-term Pdot
+  C4  FAIL  HAT-P-18 b sine amplitude (All)
+  C5  PASS  HAT-P-18 b Pdot dataset dependence (C5a+C5b)
+  C6  FAIL  WASP-19 b sine amplitude and robustness
+  C7  FAIL  HD 189733 b sine amplitude (No ground)
+  C8  PASS  WASP-121 b no significant Pdot
+  NC  PASS  negative control (+0.01 d on one HAT-P-18 b timing)
+
+  Notes on non-reproducing rows (numbers are in the detailed sections above):
+    C4 HAT-P-18 b All sine: diff 7.91 s > tol 6.85 s; our A at percentile 73 of the paper's own posterior (16/50/84 = 85.1/92.9/106.6 s); chain min chi2=9.49 at A=100.56, ours 9.49
+    C6 WASP-19 b All sine: diff 3.00 s > tol 1.70 s; qualitative not-robust verdict holds (A/median ground error = 0.37); our A at percentile 81 of the paper's own posterior (16/50/84 = 11.0/12.9/16.3 s); chain min chi2=106.47 at A=16.39, ours 106.43
+    C7 HD 189733 b No ground sine: diff 1.13 s > tol 0.20 s; our A at percentile 91 of the paper's own posterior (16/50/84 = 1.9/2.3/2.6 s); chain min chi2=28.21 at A=2.95, ours 26.65
+    EXTRA HAT-P-26 b All sine: diff 21.26 s > tol 5.20 s; our A at percentile 3 of the paper's own posterior (16/50/84 = 60.3/70.6/79.9 s); chain min chi2=577.59 at A=74.37, ours 561.00; paper-seeded local A=74.54 is within tolerance (global LSQ chose Pttv=1.98, chi2=561.0)
+
+  Why the three sine rows (C4, C6, C7) do not meet the registered rule:
+    Table 6 quotes dynesty posterior MEDIANS; this check reports weighted
+    least-squares OPTIMA.  Our A sits at percentile 73 / 81 / 91 of the
+    paper's own posterior.  The best chi2 in the released chain is
+    9.49 / 106.47 / 28.21 against our 9.49 / 106.43 / 26.65: C4 and C6
+    are the same likelihood minimum as ours, and C7 is 1.6 in chi2 above
+    ours, consistent with sampling discreteness (the best of 4.6e5
+    samples is not expected to sit at the exact 5-dimensional optimum).
+    Model, data and epochs are identical (34/34 planets validated above),
+    so the residual difference is where in the posterior each number
+    sits - and the registered rule max(0.5*sigma, 0.1 s) is half the
+    paper's 68% width, which a median-vs-optimum comparison does not
+    reproduce.  HAT-P-26 b (All) is different: our global optimum sits in
+    another Pttv mode (1.98 vs 43.02 epochs) with chi2 561.00 vs 577.59,
+    outside the paper's posterior.
+
+  Dataset identity: C2 used All=timings1/ (Table 4 N matches 34/34); the brief's All=timings/ gives N exact 17/34.
+  No tolerance was changed and no row was dropped.
