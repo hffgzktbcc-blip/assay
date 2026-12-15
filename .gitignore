@@ -3,6 +3,10 @@ __pycache__/
 .venv/
 examples/s42496/out.txt
 receipts/
-docker-ctx/
+docker-ctx/*
+!docker-ctx/*/
+docker-ctx/*/*
+!docker-ctx/*/Dockerfile
 checks/2202.03401-fit/fit_window.csv
+docker-ctx/*/fit_window.csv
 checks/paper-2605.19850/data/
