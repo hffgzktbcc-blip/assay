@@ -48,3 +48,9 @@ the corresponding match must flip to mismatch.
   `TTV/modelsAdvanced.py`; where our implementation differs it must be listed here before
   any result is interpreted.
 - Cycle numbers come from the paper's own t0 and P (Table 4), as in the 2202.03401 receipt.
+- The "All" dataset identity (`timings1/`) was chosen *after looking*, not pre-registered:
+  `timings1/` matches Table 4's N for 34/34 planets, while the brief's initial `timings/`
+  matches only 17/34. The mapping was fixed before any fitting, but it was decided from
+  those row counts. It is a dataset-identity correction, not a tolerance change, and no row
+  was dropped; `check-output.txt` reports the `timings/` alternative as the C2_INITIAL side
+  check (N exact 17/34, full row PASS 16/34) so the difference stays visible.

@@ -52,8 +52,10 @@ The released data (13 MB) is **not** in this repository; `data/` is git-ignored.
 the SHA-256 of every input it reads. `check-output.txt` is the output of the 13 Dec 2026 run, and a
 rerun on 15 Dec 2026 (numpy 2.0.2, pandas 2.3.3, scipy 1.13.1) printed the same bytes. Result:
 PASS 9, FAIL 1, could not check 1 of 11. The one FAIL is the pre-registered negative control, which did
-not flip; it is kept on record, not hidden. The GMAT sweep itself is not rerun, so this tests the
-paper's statistics on its released output, not its orbit propagation. A match is evidence, not proof.
+not flip; it is kept on record, not hidden. The only controls that flipped were added afterwards
+(post hoc), so do not cite the PASS 9 count as a validated check until a pre-registered control
+flips. The GMAT sweep itself is not rerun, so this tests the paper's statistics on its released
+output, not its orbit propagation. A match is evidence, not proof.
 
 ## `paper-2610.19328` (a paper check, not a runner check)
 
@@ -68,7 +70,10 @@ python3 checks/paper-2610.19328/check.py          # needs numpy and scipy; ~10 s
 
 The authors' repository is **not** stored here; `repo/` is git-ignored and `fetch_repo.py` refuses
 unless HEAD is the pinned commit. `check-output.txt` is the 14 Dec 2026 output, and a rerun on
-15 Dec 2026 (numpy 2.0.2, scipy 1.13.1) printed the same bytes. Result: claims C1-C3, C5 and C8 pass and the negative
+15 Dec 2026 (numpy 2.0.2, scipy 1.13.1) printed the same bytes. The "All" dataset is `timings1/`,
+chosen *after looking* at the data because its row count matches Table 4's N for 34/34 planets
+(`timings/` matches 17/34); the `C2_INITIAL` side check reports the `timings/` alternative.
+Result: claims C1-C3, C5 and C8 pass and the negative
 control passes; C4, C6 and C7 (three sine amplitudes) do not meet the pre-registered rule, because Table 6 quotes
 posterior medians and this check reports least-squares optima. They stay as FAIL with the numbers printed; the
 check does not say the paper is right or wrong. A match is evidence, not proof.
