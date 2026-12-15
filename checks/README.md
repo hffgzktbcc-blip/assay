@@ -69,7 +69,7 @@ python3 checks/paper-2610.19328/check.py          # needs numpy and scipy; ~10 s
 ```
 
 The authors' repository is **not** stored here; `repo/` is git-ignored and `fetch_repo.py` refuses
-unless HEAD is the pinned commit. `check-output.txt` is the 14 Dec 2026 output, and a rerun on
+unless HEAD is the pinned commit. `check-output.txt` is the 13 Dec 2026 output, and a rerun on
 15 Dec 2026 (numpy 2.0.2, scipy 1.13.1) printed the same bytes. The "All" dataset is `timings1/`,
 chosen *after looking* at the data because its row count matches Table 4's N for 34/34 planets
 (`timings/` matches 17/34); the `C2_INITIAL` side check reports the `timings/` alternative.

@@ -19,8 +19,8 @@ Data and code:
 - GitHub `astro-tools/paper-tle-divergence-atlas`, MIT, cloned at commit
   `9f19e84e0183d34985cdd61e137d878d9444f780`.
 
-Paper tables extracted from the manuscript LaTeX fragments into `paper-tables/` (pinned by
-sha256, see `extract_tables.py`).
+Paper tables extracted from the manuscript LaTeX fragments into `paper-tables/` (see
+`extract_tables.py`); `check.py` prints their sha256 in `check-output.txt`.
 
 `hypothesis`: the numbers published in Tables 2, 5, 6, 10 and 11 come out of the
 released sweep-output parquet files (`all_runs.parquet` and the sensitivity subsets) under the
