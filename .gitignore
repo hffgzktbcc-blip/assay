@@ -13,3 +13,5 @@ checks/paper-2605.19850/data/
 checks/paper-2610.19328/repo/
 examples/retracted-majorana/data/
 examples/retracted-majorana/out.txt
+examples/palmer-penguin-sdi/data/
+examples/palmer-penguin-sdi/out.txt
