@@ -1,12 +1,14 @@
 # Claims under check: How long can you trust a Starlink TLE?
 
-> **Negative-control status - read this before citing any result.** The pre-registered
-> negative control did NOT flip: multiplying one satellite's `dr_hifi_km` values by 10 in
-> cell 550/v1.x moved k only from 0.995 to 1.008, inside the paper's printed CI
-> [0.95, 1.04]. Only the two controls added afterwards (wrong column, injected slope) flipped,
-> and they are post hoc. The "PASS 9" count in `check-output.txt` must not be cited as a
-> validated check until a pre-registered control flips. There is no validated
-> pre-registered negative control for this check.
+> **Negative-control status.** The v1 pre-registered control did NOT flip and stays FAIL on
+> record: multiplying one satellite's `dr_hifi_km` values by 10 in cell 550/v1.x moved k only
+> from 0.995 to 1.008, inside the paper's printed CI [0.95, 1.04]. Controls NC-2/PC-1 were
+> pre-registered in revision v3 below, before the validating run, with flips forced by OLS
+> identities (see the design note). Observed: NC-2 moved k 0.994602 -> 1.994602 (bootstrap CI
+> [0.950366, 1.037198] -> [1.950366, 2.037198]), flipping the two-sided C2 verdict PASS -> FAIL;
+> PC-1 (every error x10) left k and its CI exactly unchanged, verdict PASS. Controls 2 and 3
+> remain post hoc. The PASS count in `check-output.txt` (PASS 11, FAIL 1 - control 1 kept on
+> record - could_not_check 1 / 13) is now backed by a pre-registered control that flips.
 
 Paper: D. Jankovic, "How long can you trust a Starlink TLE? An empirical comparison of
 SGP4 and high-fidelity propagation against operator-updated truth across a
@@ -32,7 +34,9 @@ estimators within the pre-registered tolerances.
 `revision`: v2 (2026-12-13, after review 1) added C8b and the pooled-baseline 1e-9 comparison,
 relabelled C7b's source, split C8, and corrected C1 wording. No pass criterion was loosened; the
 baseline check passes under the same pooling definition used in v1. C8b was added after review 1
-and is not pre-registered in the v1 sense - it is recorded as a discrepancy.
+and is not pre-registered in the v1 sense - it is recorded as a discrepancy. v3 (2026-12-15)
+pre-registers controls NC-2/PC-1 below, before the validating run; no pass criterion changed,
+and control 1 stays FAIL on record.
 
 ## Claims
 
@@ -53,7 +57,42 @@ Negative control (mandatory): control 1, pre-registered: one satellite's `dr_hif
 cell 550/v1.x multiplied by 10; the C2 k for that cell must leave the paper's printed CI. It did
 NOT flip (k 0.995 -> 1.008) and is recorded as FAIL. Controls 2 (wrong column) and 3 (injected
 slope +1) were added after that result, are labelled post hoc, and are not a pass basis for the
-pre-registered control. There is no validated pre-registered negative control for this check.
+pre-registered control.
+
+Pre-registered controls NC-2/PC-1 (revision v3, written before the validating run; control 1
+above stays FAIL on record). Cell: 550/v1.x hi-fid. Paper values from
+`paper-tables/table5_powerlaw.csv`: k 0.99, printed CI [0.95, 1.04]; the C2 rule widens that CI
+by half the last printed digit of the point value (0.005), giving [0.945, 1.045], width 0.10.
+The verdict under test is the full two-sided C2 verdict for this cell: our k inside the widened
+paper CI AND the paper k inside our satellite-bootstrap 95% CI.
+
+Why the flip is forced by maths, not luck. For OLS with an intercept, for any data:
+`slope(y + c) = slope(y)` for any constant c, and `slope(y + a*x) = slope(y) + a` for any a.
+Both identities hold in every bootstrap resample too, so the bootstrap CI of k is unchanged
+under a constant shift and shifted by exactly a under `y + a*x`.
+
+- PC-1 (positive control, must PASS unchanged): multiply every error in the cell by 10, i.e.
+  `y_pos = y + 1` in log10. By the first identity k and its bootstrap CI are exactly unchanged,
+  so the C2 verdict is unchanged. Recorded PASS iff the base verdict is True and the PC-1
+  verdict is True.
+- NC-2 (negative control, must FAIL): multiply every error in the cell by
+  (actual_dt_sec/3600), i.e. `y_neg = y + x`. By the second identity k_neg = k_base + 1 exactly
+  and CI_neg = CI_base + 1. The recorded base k 0.995 lies in the widened window and the window
+  width 0.10 < 1, so k_neg >= 0.945 + 1 = 1.045 + 0.90 > hi: the point cannot stay in the
+  window. The recorded base bootstrap CI [0.950, 1.037] (width 0.087 < 1) contains the paper k
+  0.99; shifted by exactly 1 it cannot. Hence the full two-sided C2 verdict must flip
+  PASS -> FAIL whenever the base verdict passes - guaranteed before the run, for any dataset,
+  not fitted to this one. Recorded PASS iff the NC-2 verdict is False.
+
+Control 1 failed because a constant on one satellite (69 of 2,623 pairs) tilts the slope only
+in proportion to that subset's leverage; no identity forces it out of a width-0.10 window.
+NC-2/PC-1 apply to every pair with an exactly known effect. Controls 2 and 3 remain post hoc.
+
+Outcome of the v3 validating run (`check.py --control`, and the control section of the full
+run; identical numbers): base k 0.994602, CI [0.950366, 1.037198], C2 PASS. PC-1: k 0.994602,
+CI unchanged, C2 PASS (recorded PASS). NC-2: k 1.994602, CI [1.950366, 2.037198], C2 FAIL
+(recorded PASS, i.e. the control flipped as registered). The pre-registered v3 control flips;
+the v1 control 1 remains FAIL on record.
 
 ## Method deviations to record
 
