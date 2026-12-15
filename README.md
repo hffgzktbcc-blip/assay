@@ -19,6 +19,7 @@ verdict), so it shows the mechanics, not the template for a new receipt.
 ```
 python3 examples/s42496/rerun.py            # runs the check (~13 min on 8 cores), then compares
 python3 examples/s42496/rerun.py --compare examples/s42496/expected-out.txt
+python3 examples/s42496/rerun.py --verdicts examples/s42496/expected-out.txt  # CI's gate: every line's words, numbers ignored
 python3 examples/s42496/rerun.py --control  # a known-good row and a float tail must pass; a 50% numeric change and changed text must fail
 
 python3 -m unittest discover -s tests       # tests, standard library only
@@ -29,6 +30,13 @@ line: non-numeric text must match exactly, numbers with a fixed relative toleran
 (absolute `1e-12` at zero). A text difference, or any number beyond the tolerance, is a MISMATCH
 (exit 1); numbers within the tolerance with identical text are SAME VERDICT, NUMERIC TAILS DIFFER
 (exit 0, with the count); otherwise MATCH. SPEC.md has the full rule.
+
+CI runs `check.py` for real (about 13 minutes) and then gates on `--verdicts`, which compares the
+words of every line and ignores the numbers. That is on purpose: the miss distances move by up to
+76 m between platforms, so the numeric comparison is pinned to the author's platform and reports
+MISMATCH anywhere else (audit 2026-12-14, assay M1). A changed verdict word, a changed line, or a
+changed line count still fails. Before this the CI step compared `expected-out.txt` with itself and
+could never fail (audit 2026-12-14, assay M2).
 
 See [SPEC.md](SPEC.md) for the v0 spec and [examples/s42496/RECEIPT.md](examples/s42496/RECEIPT.md)
 for the receipt itself.

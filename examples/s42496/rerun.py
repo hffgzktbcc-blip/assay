@@ -3,7 +3,15 @@
 
   python3 rerun.py                 # run (about 13 min on 8 cores), then compare
   python3 rerun.py --compare FILE  # compare a saved output only
+  python3 rerun.py --verdicts FILE # compare the words of every line and ignore the numbers (CI; see below)
   python3 rerun.py --control       # show the comparison passes known-good cases and fails a changed one
+
+--verdicts compares the words of every line and the line count, and ignores the numbers
+inside a line. The printed miss distances move by up to 76 m between platforms because the
+orbits are sensitive, so on any platform but the author's the full numeric comparison
+reports MISMATCH (audit 2026-12-14, assay M1). CI gates on the words, which are identical
+across platforms, so a change in the science output or in a verdict (including the
+modified-Jacobi drift line at the end) fails.
 
 Pins (RECEIPT.md; check.py re-pinned 2026-12-13 after the folder rename changed only its docstring):
 - check.py      92b2cf8d1943584c110d63b173d64f9cfa565b2f2dccf847ff7bee7fe2d9d459
@@ -209,6 +217,58 @@ def compare(out_path):
                             data.decode(errors='replace')))
 
 
+def verdicts(text):
+    """Every line with its numbers blanked: the line number and the words only.
+
+    Numbers are platform-sensitive (the miss distances move by up to 76 m between
+    platforms), so only the words are compared. Every line counts, not just the ones
+    with a '|': the modified-Jacobi drift line at the end is a pass/fail too.
+    """
+    out = []
+    for lineno, line in enumerate(text.splitlines(), 1):
+        words = NUMBER.sub(' ', line)
+        out.append((lineno, ' '.join(words.split())))
+    return out
+
+
+def compare_verdicts(out_path):
+    """Compare every line's words, with the numbers ignored, against the recorded output.
+
+    Numbers are ignored: the miss distances are platform-sensitive, so the full numeric
+    comparison is pinned to the author's platform. A changed verdict word or a changed
+    line count is a MISMATCH, exit 1.
+    """
+    path = Path(out_path)
+    if not path.is_file():
+        print('cannot compare: %s does not exist' % out_path)
+        return 1
+    if not EXPECTED_OUT.is_file():
+        print('cannot compare: no expected-out.txt saved here')
+        return 1
+    got_text = path.read_text(errors='replace')
+    expected_text = EXPECTED_OUT.read_text(errors='replace')
+    got, expected = verdicts(got_text), verdicts(expected_text)
+    diffs = [(lineno, ev, gv) for (lineno, ev), (_, gv) in zip(expected, got) if ev != gv]
+    if len(got_text.splitlines()) != len(expected_text.splitlines()):
+        print('verdicts: MISMATCH: line count differs: expected %d, got %d'
+              % (len(expected_text.splitlines()), len(got_text.splitlines())))
+        return 1
+    if len(got) != len(expected):
+        print('verdicts: MISMATCH: %d lines expected, %d got' % (len(expected), len(got)))
+        return 1
+    if diffs:
+        for lineno, ev, gv in diffs[:MAX_DIFF_LINES]:
+            print('  line %d: expected %r, got %r' % (lineno, ev, gv))
+        if len(diffs) > MAX_DIFF_LINES:
+            print('  ... and %d more line differences (not shown)' % (len(diffs) - MAX_DIFF_LINES))
+        print('verdicts: MISMATCH: %d line%s (numbers ignored)'
+              % (len(diffs), ' differs' if len(diffs) == 1 else 's differ'))
+        return 1
+    print('verdicts: MATCH: all %d lines equal, numbers ignored'
+          % len(got))
+    return 0
+
+
 def control():
     """Positive controls (a known-good row and a float tail must pass) and a negative one (text change fails)."""
     if not EXPECTED_OUT.is_file():
@@ -263,4 +323,9 @@ if __name__ == '__main__':
         if i + 1 >= len(sys.argv):
             sys.exit('--compare needs an output file: python3 rerun.py --compare FILE')
         sys.exit(compare(sys.argv[i + 1]))
+    if '--verdicts' in sys.argv:
+        i = sys.argv.index('--verdicts')
+        if i + 1 >= len(sys.argv):
+            sys.exit('--verdicts needs an output file: python3 rerun.py --verdicts FILE')
+        sys.exit(compare_verdicts(sys.argv[i + 1]))
     sys.exit(run())

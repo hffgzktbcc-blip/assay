@@ -53,6 +53,13 @@ The s42496 receipt is made of:
 not fail), on the same row with one number 50% larger (it must report MISMATCH), and on a row with
 changed text (it must report MISMATCH). A comparison that can neither pass nor fail is not evidence.
 
+`--verdicts FILE` compares the words of every line and ignores the numbers. It exists because the
+numbers cannot match everywhere: the printed miss distances move by up to 76 m between platforms, so
+the full numeric comparison is pinned to the author's platform and is a MISMATCH anywhere else
+(audit 2026-12-14, assay M1). CI runs `check.py` for real and gates on `--verdicts`: a changed
+verdict word (including the modified-Jacobi drift line, which has no `|`), a changed line, or a
+changed line count is a MISMATCH, exit 1.
+
 ## Receipt fields
 
 - Title and DOI of the paper.
