@@ -1,5 +1,13 @@
 # Claims under check: How long can you trust a Starlink TLE?
 
+> **Negative-control status - read this before citing any result.** The pre-registered
+> negative control did NOT flip: multiplying one satellite's `dr_hifi_km` values by 10 in
+> cell 550/v1.x moved k only from 0.995 to 1.008, inside the paper's printed CI
+> [0.95, 1.04]. Only the two controls added afterwards (wrong column, injected slope) flipped,
+> and they are post hoc. The "PASS 9" count in `check-output.txt` must not be cited as a
+> validated check until a pre-registered control flips. There is no validated
+> pre-registered negative control for this check.
+
 Paper: D. Jankovic, "How long can you trust a Starlink TLE? An empirical comparison of
 SGP4 and high-fidelity propagation against operator-updated truth across a
 megaconstellation", 2026, arXiv [2605.19850](https://arxiv.org/abs/2605.19850) (CC BY 4.0).

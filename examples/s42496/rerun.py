@@ -7,10 +7,11 @@
   python3 rerun.py --control       # show the comparison passes known-good cases and fails a changed one
 
 --verdicts compares the words of every line and the line count exactly, and bounds the
-numbers inside a line: the strict 1e-9 tolerance everywhere, except miss(own P), whose
-printed value moved by up to 76 m (0.076 km in the one real Linux x86_64 run against the
-recorded macOS arm64 output; audit 2026-12-14, assay M1), so it may move by 0.1 km.
-Off-author platforms therefore exit 0 on that drift alone, while a larger numeric
+numbers inside a line: the strict 1e-9 tolerance everywhere, except miss(own P), which is
+allowed to move by 0.1 km. That allowance was set AFTER one real Linux x86_64 run showed
+0.076 km of drift against the recorded macOS arm64 output (audit 2026-12-14, assay M1):
+it is a single sample, and the remaining 0.024 km margin has not been tested on any other
+platform. Off-author platforms therefore exit 0 on that drift alone, while a larger numeric
 change, a changed verdict word (including the modified-Jacobi drift line at the end),
 a changed line, or a changed line count is a MISMATCH, exit 1. The default run gates on
 --verdicts; --compare stays the strict author-platform pin. The strict SHA-256 is
@@ -21,7 +22,8 @@ Pins (RECEIPT.md; check.py re-pinned 2026-12-13 after the folder rename changed 
 - output        8ee5f2322f82e85fecfafdfc4573ff79180a28e18341bda3be5b5fd8bca7c22e
   (recorded with Python 3.9.6 on macOS arm64; another platform's maths library may change last digits)
 
-Comparison rule (fixed before the run; see SPEC.md "Flow: run, compare, control"):
+Comparison rule (see SPEC.md "Flow: run, compare, control"; the strict 1e-9 tolerances were
+fixed before the run, the miss(own P) allowance was added after it - see above):
 - The strict SHA-256 of the whole output is always reported as one result.
 - Line by line, the non-numeric text must match exactly.
 - Numbers inside a line are compared with relative tolerance 1e-9 (absolute 1e-12 at zero).
@@ -47,13 +49,15 @@ EXPECTED_OUT = HERE / 'expected-out.txt'
 CHECK_SHA = '92b2cf8d1943584c110d63b173d64f9cfa565b2f2dccf847ff7bee7fe2d9d459'
 OUT_SHA = '8ee5f2322f82e85fecfafdfc4573ff79180a28e18341bda3be5b5fd8bca7c22e'
 
-# Fixed before the run, not tuned to a result. 1e-9 relative is far below the 6 significant digits
-# the check prints, so it only accepts floating-point tails; 1e-12 absolute only matters at zero.
+# The strict tolerances were fixed before the run, not tuned to a result. 1e-9 relative is far
+# below the 6 significant digits the check prints, so it only accepts floating-point tails;
+# 1e-12 absolute only matters at zero.
 REL_TOL = 1e-9
 ABS_TOL = 1e-12
-# miss(own P) is printed in km to 3 decimals and moved by up to 0.076 km between the
-# recorded macOS arm64 output and a Linux x86_64 run (audit 2026-12-14, assay M1); only
-# that field gets this absolute bound, under --verdicts.
+# miss(own P) is printed in km to 3 decimals. This 0.1 km bound was set AFTER seeing 0.076 km
+# of drift on one Linux x86_64 run against the recorded macOS arm64 output (audit 2026-12-14,
+# assay M1), not before it: one sample only, and the 0.024 km margin is untested on any other
+# platform. Only that field gets this absolute bound, and only under --verdicts.
 MISS_OWN_P_TOL_KM = 0.1
 NUMBER = re.compile(r'[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?')
 MAX_DIFF_LINES = 10
