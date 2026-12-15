@@ -1,0 +1,34 @@
+{
+  "id": "2202.03401-fit",
+  "paper": "arXiv 2202.03401",
+  "description": "Trapezoid least-squares fit of one XO-3 TESS transit window (Sector 19, 864 points) on the guest rootfs: Docker arm64 native reference vs ounce-core. Machine Check only (same stdout hash on both targets); it does not test any number from the paper.",
+  "script": "fit_guest.py",
+  "args": ["fit_window.csv"],
+  "inputs": ["fit_window.csv"],
+  "fetch": "fetch_input.py",
+  "targets": {
+    "native": {
+      "kind": "docker",
+      "image": "machine-check:latest",
+      "python": "/usr/bin/python3.12",
+      "build_tag": "assay-2202-fit",
+      "args": ["/input/fit_window.csv"]
+    },
+    "ounce-core": {
+      "kind": "ounce-core",
+      "binary": "~/path/to/ounce-core",
+      "rootfs": "~/path/to/arm64-rootfs",
+      "cpu": "tier3",
+      "max_insns": "200000000000",
+      "args": ["/work/fit_window.csv"]
+    },
+    "ounce-core-tier4": {
+      "kind": "ounce-core",
+      "binary": "~/path/to/ounce-core",
+      "rootfs": "~/path/to/arm64-rootfs",
+      "cpu": "tier4",
+      "max_insns": "200000000000",
+      "args": ["/work/fit_window.csv"]
+    }
+  }
+}

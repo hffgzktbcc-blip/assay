@@ -15,6 +15,10 @@ def run_check(check: dict, target_name: str, timeout: int, base_dir) -> dict:
     base = Path(base_dir)
     check_dir = Path(check.get("_dir") or base / "check")
     target = check["targets"][target_name]
+    for name in check.get("inputs", []):
+        if not (check_dir / name).is_file():
+            hint = f"; run {check['fetch']} first" if check.get("fetch") else ""
+            raise FileNotFoundError(f"check {check['id']}: input {name} is missing{hint}")
     kind = target.get("kind", "native")
     args = target.get("args", check["args"])
 
