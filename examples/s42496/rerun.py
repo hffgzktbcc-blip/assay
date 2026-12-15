@@ -3,7 +3,18 @@
 
   python3 rerun.py                 # run (about 13 min on 8 cores), then compare
   python3 rerun.py --compare FILE  # compare a saved output only
+  python3 rerun.py --verdicts FILE # gate: words exact, numbers bounded (CI and the default run)
   python3 rerun.py --control       # show the comparison passes known-good cases and fails a changed one
+
+--verdicts compares the words of every line and the line count exactly, and bounds the
+numbers inside a line: the strict 1e-9 tolerance everywhere, except miss(own P), whose
+printed value moved by up to 76 m (0.076 km in the one real Linux x86_64 run against the
+recorded macOS arm64 output; audit 2026-12-14, assay M1), so it may move by 0.1 km.
+Off-author platforms therefore exit 0 on that drift alone, while a larger numeric
+change, a changed verdict word (including the modified-Jacobi drift line at the end),
+a changed line, or a changed line count is a MISMATCH, exit 1. The default run gates on
+--verdicts; --compare stays the strict author-platform pin. The strict SHA-256 is
+reported either way.
 
 Pins (RECEIPT.md; check.py re-pinned 2026-12-13 after the folder rename changed only its docstring):
 - check.py      92b2cf8d1943584c110d63b173d64f9cfa565b2f2dccf847ff7bee7fe2d9d459
@@ -20,6 +31,8 @@ Comparison rule (fixed before the run; see SPEC.md "Flow: run, compare, control"
   DIFFER (with the count), exit 0. The check prints its verdicts as words (PASS / no / OK), so the
   printed verdict is unchanged; only the numeric tails moved.
 - No difference at all: MATCH.
+- --verdicts (and the default run) instead: words exact, numbers within the strict
+  tolerance, except miss(own P) within 0.1 km; anything beyond that is MISMATCH.
 
 Exit status: 0 MATCH or SAME VERDICT, 1 MISMATCH, 2 the pin is wrong (check.py changed since the receipt).
 """
@@ -38,6 +51,10 @@ OUT_SHA = '8ee5f2322f82e85fecfafdfc4573ff79180a28e18341bda3be5b5fd8bca7c22e'
 # the check prints, so it only accepts floating-point tails; 1e-12 absolute only matters at zero.
 REL_TOL = 1e-9
 ABS_TOL = 1e-12
+# miss(own P) is printed in km to 3 decimals and moved by up to 0.076 km between the
+# recorded macOS arm64 output and a Linux x86_64 run (audit 2026-12-14, assay M1); only
+# that field gets this absolute bound, under --verdicts.
+MISS_OWN_P_TOL_KM = 0.1
 NUMBER = re.compile(r'[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?')
 MAX_DIFF_LINES = 10
 
@@ -209,6 +226,102 @@ def compare(out_path):
                             data.decode(errors='replace')))
 
 
+def verdicts(text):
+    """Every line with its numbers blanked: the line number and the words only.
+
+    Every line counts, not just the ones with a '|': the modified-Jacobi drift line at
+    the end is a pass/fail too. The numbers themselves are bounded separately, in
+    beyond_platform_bound().
+    """
+    out = []
+    for lineno, line in enumerate(text.splitlines(), 1):
+        words = NUMBER.sub(' ', line)
+        out.append((lineno, ' '.join(words.split())))
+    return out
+
+
+def beyond_platform_bound(expected_text, got_text):
+    """Numbers beyond the strict tolerance and the miss(own P) bound, as (line, expected, got).
+
+    A token-structure difference is reported with the whole lines.
+    """
+    beyond = []
+    for lineno, (e_line, g_line) in enumerate(
+            zip(expected_text.splitlines(), got_text.splitlines()), 1):
+        et, gt = tokens(e_line), tokens(g_line)
+        if len(et) != len(gt) or [k for k, _ in et] != [k for k, _ in gt]:
+            beyond.append((lineno, e_line, g_line))
+            continue
+        prev_text = ''
+        for (ek, ev), (gk, gv) in zip(et, gt):
+            if ek == 'text':
+                prev_text = ev
+                continue
+            a, b = float(ev), float(gv)
+            if a == b or within_tolerance(a, b):
+                continue
+            if (prev_text.rstrip().endswith('miss(own P)=')
+                    and abs(a - b) <= MISS_OWN_P_TOL_KM):
+                continue
+            beyond.append((lineno, ev, gv))
+    return beyond
+
+
+def compare_verdicts(out_path):
+    """Gate on the words and bounded numbers, against the recorded output.
+
+    Every line's words and the line count must match exactly. Numbers must be within
+    the strict tolerance, except miss(own P) within MISS_OWN_P_TOL_KM. A changed
+    verdict word, a changed line count, or a number beyond the bound is a MISMATCH,
+    exit 1. The strict SHA-256 is reported but does not gate.
+    """
+    path = Path(out_path)
+    if not path.is_file():
+        print('cannot compare: %s does not exist' % out_path)
+        return 1
+    if not EXPECTED_OUT.is_file():
+        print('cannot compare: no expected-out.txt saved here')
+        return 1
+    data = path.read_bytes()
+    got_sha = sha(data)
+    if got_sha == OUT_SHA:
+        print('strict: MATCH: output sha256 %s equals the recorded one' % OUT_SHA)
+    else:
+        print('strict: MISMATCH: expected %s, got %s' % (OUT_SHA, got_sha))
+    got_text = data.decode(errors='replace')
+    expected_text = EXPECTED_OUT.read_text(errors='replace')
+    got, expected = verdicts(got_text), verdicts(expected_text)
+    diffs = [(lineno, ev, gv) for (lineno, ev), (_, gv) in zip(expected, got) if ev != gv]
+    if len(got_text.splitlines()) != len(expected_text.splitlines()):
+        print('verdicts: MISMATCH: line count differs: expected %d, got %d'
+              % (len(expected_text.splitlines()), len(got_text.splitlines())))
+        return 1
+    if len(got) != len(expected):
+        print('verdicts: MISMATCH: %d lines expected, %d got' % (len(expected), len(got)))
+        return 1
+    if diffs:
+        for lineno, ev, gv in diffs[:MAX_DIFF_LINES]:
+            print('  line %d: expected %r, got %r' % (lineno, ev, gv))
+        if len(diffs) > MAX_DIFF_LINES:
+            print('  ... and %d more line differences (not shown)' % (len(diffs) - MAX_DIFF_LINES))
+        print('verdicts: MISMATCH: %d line%s %s in words' % (
+            len(diffs), '' if len(diffs) == 1 else 's',
+            'differs' if len(diffs) == 1 else 'differ'))
+        return 1
+    beyond = beyond_platform_bound(expected_text, got_text)
+    if beyond:
+        for lineno, ev, gv in beyond[:MAX_DIFF_LINES]:
+            print('  line %d: %s -> %s' % (lineno, ev, gv))
+        if len(beyond) > MAX_DIFF_LINES:
+            print('  ... and %d more (not shown)' % (len(beyond) - MAX_DIFF_LINES))
+        print('verdicts: MISMATCH: %d number%s beyond the platform bound'
+              % (len(beyond), '' if len(beyond) == 1 else 's'))
+        return 1
+    print('verdicts: MATCH: all %d lines equal, numbers within the platform bound'
+          % len(got))
+    return 0
+
+
 def control():
     """Positive controls (a known-good row and a float tail must pass) and a negative one (text change fails)."""
     if not EXPECTED_OUT.is_file():
@@ -252,7 +365,7 @@ def run():
     with out.open('w') as fh:
         rc = subprocess.call([sys.executable, '-I', str(CHECK)], stdout=fh, stderr=subprocess.STDOUT)
     print('check.py exit %d, output saved to %s' % (rc, out))
-    return compare(out)
+    return compare_verdicts(out)
 
 
 if __name__ == '__main__':
@@ -263,4 +376,9 @@ if __name__ == '__main__':
         if i + 1 >= len(sys.argv):
             sys.exit('--compare needs an output file: python3 rerun.py --compare FILE')
         sys.exit(compare(sys.argv[i + 1]))
+    if '--verdicts' in sys.argv:
+        i = sys.argv.index('--verdicts')
+        if i + 1 >= len(sys.argv):
+            sys.exit('--verdicts needs an output file: python3 rerun.py --verdicts FILE')
+        sys.exit(compare_verdicts(sys.argv[i + 1]))
     sys.exit(run())

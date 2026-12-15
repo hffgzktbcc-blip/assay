@@ -124,5 +124,108 @@ class StructuredComparison(unittest.TestCase):
         self.assertIn('all cases behaved as expected', out)
 
 
+class VerdictComparison(unittest.TestCase):
+    """--verdicts gates CI and the default rerun: words exact, numbers bounded."""
+
+    def setUp(self):
+        self.text = rerun.EXPECTED_OUT.read_text()
+
+    def verdicts_of(self, text):
+        return rerun.verdicts(text)
+
+    def compare_verdicts(self, got_text):
+        import tempfile
+        with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False) as fh:
+            fh.write(got_text)
+            path = fh.name
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = rerun.compare_verdicts(path)
+        return code, buf.getvalue()
+
+    def test_recorded_output_verdicts_match(self):
+        code, out = self.compare_verdicts(self.text)
+        self.assertEqual(code, 0, out)
+        self.assertIn('verdicts: MATCH', out)
+        self.assertIn('all %d lines equal' % len(self.verdicts_of(self.text)), out)
+
+    def test_every_line_is_compared(self):
+        # not just the lines with a '|': the drift verdict at the end has none
+        self.assertEqual(len(self.verdicts_of(self.text)), len(self.text.splitlines()))
+        self.assertTrue(self.text.rstrip('\n').splitlines()[-1].startswith('Largest modified-Jacobi drift'))
+        self.assertNotIn('|', self.text.rstrip('\n').splitlines()[-1])
+
+    def test_platform_numeric_drift_still_passes(self):
+        # the one real Linux run moved miss(own P) by up to 76 m (0.076 km); the bound is 0.1 km
+        drifted = self.text.replace('miss(own P)=0.021', 'miss(own P)=0.097', 1)
+        self.assertNotEqual(drifted, self.text)
+        code, out = self.compare_verdicts(drifted)
+        self.assertEqual(code, 0, out)
+        self.assertIn('verdicts: MATCH', out)
+
+    def test_large_miss_change_fails_under_verdicts(self):
+        # beyond the 0.1 km miss(own P) bound: a real numeric change must not pass
+        got = self.text.replace('miss(own P)=0.021', 'miss(own P)=5.021', 1)
+        self.assertNotEqual(got, self.text)
+        code, out = self.compare_verdicts(got)
+        self.assertEqual(code, 1, out)
+        self.assertIn('verdicts: MISMATCH', out)
+        self.assertIn('beyond the platform bound', out)
+        self.assertIn('0.021 -> 5.021', out)
+
+    def test_large_other_numeric_change_fails_under_verdicts(self):
+        # outside miss(own P) the strict tolerance applies: +50% on P must not pass
+        got = self.text.replace('P= 27.19', 'P= 40.785', 1)
+        self.assertNotEqual(got, self.text)
+        code, out = self.compare_verdicts(got)
+        self.assertEqual(code, 1, out)
+        self.assertIn('verdicts: MISMATCH', out)
+        self.assertIn('beyond the platform bound', out)
+        self.assertIn('27.19 -> 40.785', out)
+
+    def test_changed_verdict_word_fails(self):
+        got = self.text.replace(' km no\n', ' km PASS\n', 1)
+        self.assertNotEqual(got, self.text)
+        code, out = self.compare_verdicts(got)
+        self.assertEqual(code, 1, out)
+        self.assertIn('verdicts: MISMATCH', out)
+        self.assertIn('km PASS', out)
+
+    def test_changed_drift_verdict_fails(self):
+        # the modified-Jacobi drift line carries no '|', and its verdict is a pass/fail
+        got = self.text.replace(': OK\n', ': FAIL\n', 1)
+        self.assertNotEqual(got, self.text)
+        code, out = self.compare_verdicts(got)
+        self.assertEqual(code, 1, out)
+        self.assertIn('verdicts: MISMATCH', out)
+        self.assertIn(': FAIL', out)
+
+    def test_line_count_difference_fails(self):
+        code, out = self.compare_verdicts(self.text + 'extra line\n')
+        self.assertEqual(code, 1)
+        self.assertIn('line count differs', out)
+
+    def test_missing_result_line_fails(self):
+        lines = self.text.splitlines()
+        row = next(l for l in lines if '|' in l)
+        got = '\n'.join(l for l in lines if l != row) + '\n'
+        code, out = self.compare_verdicts(got)
+        self.assertEqual(code, 1)
+        self.assertIn('MISMATCH', out)
+
+    def test_verdicts_without_argument(self):
+        proc = subprocess.run([sys.executable, str(RERUN), '--verdicts'],
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn('--verdicts needs an output file', proc.stderr)
+
+    def test_verdicts_missing_file(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = rerun.compare_verdicts(EXAMPLE / 'no-such-output.txt')
+        self.assertEqual(code, 1)
+        self.assertIn('does not exist', buf.getvalue())
+
+
 if __name__ == '__main__':
     unittest.main()

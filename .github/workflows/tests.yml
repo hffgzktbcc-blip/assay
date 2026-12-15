@@ -19,5 +19,7 @@ jobs:
           python-version: "3.12"
       - name: Unit tests
         run: python3 -m unittest discover -s tests
-      - name: Compare the s42496 receipt output
-        run: python3 examples/s42496/rerun.py --compare examples/s42496/expected-out.txt
+      - name: Run the s42496 check (about 13 min)
+        run: python3 -I examples/s42496/check.py > /tmp/s42496-out.txt
+      - name: Compare the verdicts against the recorded receipt
+        run: python3 examples/s42496/rerun.py --verdicts /tmp/s42496-out.txt
