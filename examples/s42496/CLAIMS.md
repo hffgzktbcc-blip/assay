@@ -42,8 +42,9 @@ escape example (section 3) and the coverage study.
 
 - DU in km: we use 384,400.
 - Moon radius: we use 1737.4 km.
-- TU in seconds: two values are tried, sqrt(DU³/G(m1+m2)) with GM = 403,503.2355 km³/s², and the
-  sidereal month 27.321661 d / 2 pi.
+- TU in seconds: three values are tried, sqrt(DU³/G(m1+m2)) with GM = 403,503.2355 km³/s², the
+  sidereal month 27.321661 d / 2 pi, and the Earth's GM alone (added after the first run; see
+  "Readings tried").
 - Integrator, its tolerance, and the digits of C0 and x0 beyond those printed.
 
 A consistency check on the first two: x0 of orbit (a), with mu = 1/82.27, lies 1032 km above the lunar
