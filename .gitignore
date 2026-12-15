@@ -15,3 +15,5 @@ examples/retracted-majorana/data/
 examples/retracted-majorana/out.txt
 examples/palmer-penguin-sdi/data/
 examples/palmer-penguin-sdi/out.txt
+
+checks/paper-firas-1996/data/
