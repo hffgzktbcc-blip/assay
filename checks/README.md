@@ -49,13 +49,14 @@ python3 checks/paper-2605.19850/check.py          # needs numpy, pandas, scipy, 
 ```
 
 The released data (13 MB) is **not** in this repository; `data/` is git-ignored. The script prints
-the SHA-256 of every input it reads. `check-output.txt` is the output of the 13 Dec 2026 run, and a
-rerun on 15 Dec 2026 (numpy 2.0.2, pandas 2.3.3, scipy 1.13.1) printed the same bytes. Result:
-PASS 9, FAIL 1, could not check 1 of 11. The one FAIL is the pre-registered negative control, which did
-not flip; it is kept on record, not hidden. The only controls that flipped were added afterwards
-(post hoc), so do not cite the PASS 9 count as a validated check until a pre-registered control
-flips. The GMAT sweep itself is not rerun, so this tests the paper's statistics on its released
-output, not its orbit propagation. A match is evidence, not proof.
+the SHA-256 of every input it reads. `check-output.txt` records the full run including the v3
+PC-1/NC-2 controls: PASS 11, FAIL 1, could not check 1 of 13. The one FAIL is control 1, the v1
+pre-registered negative control, which did not flip; it is kept on record, not hidden. Controls
+NC-2/PC-1 were pre-registered in CLAIMS.md revision v3 before the validating run: NC-2 flipped
+the C2 verdict PASS -> FAIL and PC-1 stayed PASS, so the PASS 11 count is now backed by a
+pre-registered control that flips. Controls 2 and 3 remain post hoc. The GMAT sweep itself is
+not rerun, so this tests the paper's statistics on its released output, not its orbit
+propagation. A match is evidence, not proof.
 
 ## `paper-2610.19328` (a paper check, not a runner check)
 
