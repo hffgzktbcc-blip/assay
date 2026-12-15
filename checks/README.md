@@ -36,3 +36,21 @@ ounce-artifacts (`papers/2202.03401/2026-12-12/machine-check/`), not here.
 `2202.03401-fit` has no run recorded with this runner yet. On a host numpy 2.0.2 / scipy 1.13.1, `fit_guest.py` runs and prints a result that differs in the last digits from the 12 Dec native receipt, which is why the comparison is always between targets built from the same rootfs.
 
 Another rootfs or package version can print different bytes. A match is evidence, not proof.
+
+## `paper-2605.19850` (a paper check, not a runner check)
+
+An independent check of the analysis tables in Jankovic (2026), "How long can you trust a Starlink
+TLE?", arXiv 2605.19850. It has no `check.json`; it is a plain script. Claims and tolerances were
+written before the run: see `paper-2605.19850/CLAIMS.md`.
+
+```
+python3 checks/paper-2605.19850/fetch_data.py     # downloads the Zenodo bundle, refuses unless its SHA-256 matches
+python3 checks/paper-2605.19850/check.py          # needs numpy, pandas, scipy, pyarrow; ~15 s
+```
+
+The released data (13 MB) is **not** in this repository; `data/` is git-ignored. The script prints
+the SHA-256 of every input it reads. `check-output.txt` is the output of the 13 Dec 2026 run, and a
+rerun on 15 Dec 2026 (numpy 2.0.2, pandas 2.3.3, scipy 1.13.1) printed the same bytes. Result:
+PASS 9, FAIL 1, could not check 1 of 11. The one FAIL is the pre-registered negative control, which did
+not flip; it is kept on record, not hidden. The GMAT sweep itself is not rerun, so this tests the
+paper's statistics on its released output, not its orbit propagation. A match is evidence, not proof.

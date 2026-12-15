@@ -32,7 +32,7 @@ class TestShippedChecks(unittest.TestCase):
 
     def test_no_home_paths(self):
         for path in CHECKS.rglob("*"):
-            if path.is_file() and "__pycache__" not in path.parts:
+            if path.is_file() and "__pycache__" not in path.parts and "data" not in path.parts:
                 self.assertIsNone(HOME_PATH.search(path.read_text()), path.relative_to(ROOT))
 
 
