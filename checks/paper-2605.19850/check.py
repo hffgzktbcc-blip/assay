@@ -39,10 +39,13 @@ Method choices, all recorded here:
   subset; a full-corpus baseline is a different quantity). The pooled numbers are
   the median of the per-cell medians - the definition implemented in the authors'
   sweep/cda_sensitivity_table.py::compute_summary, not a reading we invented.
-- Negative control: control 1 is the pre-registered one (one satellite x10); it
-  did NOT flip and is recorded as FAIL. Controls 2 (wrong column) and 3 (injected
-  slope) were added AFTER that result and are labelled post hoc - they are not a
-  pass basis for the pre-registered control.
+- Negative controls: control 1 (v1 pre-registered, one satellite x10) did NOT
+  flip and stays FAIL on record. Controls 2 (wrong column) and 3 (injected
+  slope) were added AFTER that result and are labelled post hoc. NC-2/PC-1 were
+  pre-registered in CLAIMS.md v3 before the validating run: PC-1 (every error
+  x10, y+1) must leave k and its CI exactly unchanged (positive control), NC-2
+  (every error x dt/1h, y+x) must move k and its CI by exactly +1 and so flip
+  the C2 verdict to FAIL (window width 0.10 < 1). Run them alone with --control.
 - No tolerance was tuned after seeing a result; no row was dropped.
 """
 
@@ -53,6 +56,7 @@ import hashlib
 import json
 import math
 import os
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -60,6 +64,8 @@ import pandas as pd
 from scipy.stats import chi2
 
 HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE))  # controls.py sits beside this script
+from controls import c2_verdict, in_paper_window, paper_point_in_ci  # noqa: E402
 DATA = Path(os.environ.get("ASSAY_2605_DATA", HERE / "data"))  # fetch_data.py fills ./data
 TABLES = HERE / "paper-tables"
 POOL_MIN_SAMPLES = 30
@@ -139,9 +145,73 @@ def bootstrap(x, y, sat, n_resamples=N_RESAMPLES, seed=SEED):
             "n_used": len(ks)}
 
 
-def main() -> int:
+def pooled_frame(df):
+    """Generation pooling (v1.0 into v1.x when a (shell, v1.0, bucket) cell is thin)."""
+    pooled = df.copy()
+    pooled["gen_pooled"] = pooled["generation"]
+    fired = []
+    counts = pooled.groupby(["alt_shell", "generation", "target_dt_sec"], observed=False).size()
+    if "v1.0" in counts.index.get_level_values("generation"):
+        thin = (counts.xs("v1.0", level="generation") < POOL_MIN_SAMPLES).any()
+        if thin:
+            pooled.loc[pooled.generation.isin({"v1.0", "v1.5"}), "gen_pooled"] = "v1.x"
+            fired.append("v1.0 pooled into v1.5 -> v1.x (a (shell, v1.0, bucket) cell had < 30 pairs)")
+    return pooled, fired
+
+
+def hifi_cell(pooled):
+    """The 550/v1.x hi-fid control cell: (rows, x=log10(dt/1h), y=log10(dr_hifi_km))."""
+    cell = pooled[(pooled.alt_shell == "550") & (pooled.gen_pooled == "v1.x")]
+    sub = cell[cell.dr_hifi_km > 0]
+    x = np.log10(sub.actual_dt_sec.to_numpy() / 3600.0)
+    y = np.log10(sub.dr_hifi_km.to_numpy())
+    return sub, x, y
+
+
+def control_row(t5):
+    """Paper (k, k_lo, k_hi) for the 550/v1.x hi-fid cell, from table5_powerlaw.csv."""
+    row = next(r for r in t5 if r["shell"] == "550" and r["generation"] == "v1.x")
+    return float(row["hifi_k"]), float(row["hifi_k_lo"]), float(row["hifi_k_hi"])
+
+
+def run_controls() -> int:
+    """--control: run only the pre-registered NC-2/PC-1 pair (CLAIMS.md v3).
+
+    Exit 0 iff the base C2 verdict passes, PC-1 (y+1) still passes, and NC-2
+    (y+x) fails. Exit 2 if the data has not been fetched.
+    """
     if not (DATA / "all_runs.parquet").is_file():
-        print(f"missing input: {DATA / 'all_runs.parquet'}; run fetch_data.py first", file=__import__("sys").stderr)
+        print(f"missing input: {DATA / 'all_runs.parquet'}; run fetch_data.py first", file=sys.stderr)
+        return 2
+    df = pd.read_parquet(DATA / "all_runs.parquet")
+    pooled, _ = pooled_frame(df)
+    t5 = list(csv.DictReader(open(TABLES / "table5_powerlaw.csv")))
+    pk, lo, hi = control_row(t5)
+    sub, x, y = hifi_cell(pooled)
+    sat = sub.norad_id.to_numpy()
+    print(f"cell 550/v1.x hi-fid: n={len(sub)} paper k {pk:.2f} [{lo:.2f}, {hi:.2f}] "
+          f"(widened [{lo - 0.005:.3f}, {hi + 0.005:.3f}])")
+    ok = True
+    for name, yy, want in (("base", y, True), ("PC-1 y+1 (x10)", y + 1.0, True),
+                           ("NC-2 y+x (x dt/1h)", y + x, False)):
+        fit = fit_powerlaw(x, yy)
+        bs = bootstrap(x, yy, sat)
+        verdict = c2_verdict(fit["k"], bs["k"], pk, lo, hi)
+        good = verdict == want
+        ok &= good
+        print(f"  {name:<18} k {fit['k']:.6f} CI [{bs['k'][0]:.6f}, {bs['k'][1]:.6f}] "
+              f"C2 verdict {'PASS' if verdict else 'FAIL'} "
+              f"(expected {'PASS' if want else 'FAIL'}) {'OK' if good else 'MISMATCH'}")
+    print(f"control: {'PASS (PC-1 unchanged, NC-2 flipped)' if ok else 'FAIL'}")
+    return 0 if ok else 1
+
+
+def main(argv=None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--control" in argv:
+        return run_controls()
+    if not (DATA / "all_runs.parquet").is_file():
+        print(f"missing input: {DATA / 'all_runs.parquet'}; run fetch_data.py first", file=sys.stderr)
         return 2
     print("INDEPENDENT CHECK OF arXiv:2605.19850 (Jankovic 2026)")
     print("Pre-registered claims and tolerances: CLAIMS.md")
@@ -194,15 +264,7 @@ def main() -> int:
     print()
 
     # ------------------------------------------------------------ generation pooling
-    pooled = df.copy()
-    pooled["gen_pooled"] = pooled["generation"]
-    fired = []
-    counts = pooled.groupby(["alt_shell", "generation", "target_dt_sec"], observed=False).size()
-    if "v1.0" in counts.index.get_level_values("generation"):
-        thin = (counts.xs("v1.0", level="generation") < POOL_MIN_SAMPLES).any()
-        if thin:
-            pooled.loc[pooled.generation.isin({"v1.0", "v1.5"}), "gen_pooled"] = "v1.x"
-            fired.append("v1.0 pooled into v1.5 -> v1.x (a (shell, v1.0, bucket) cell had < 30 pairs)")
+    pooled, fired = pooled_frame(df)
     print("Generation pooling:", "; ".join(fired) if fired else "none fired")
     print()
 
@@ -226,8 +288,8 @@ def main() -> int:
             pR2 = float(row[f"{prop}_R2"])
             hd_k, hd_A = 0.005, half_last_digit(row[f"{prop}_A"])
 
-            k_in = (pk_lo - hd_k) <= fit["k"] <= (pk_hi + hd_k)
-            k_back = bs["k"][0] <= pk <= bs["k"][1]
+            k_in = in_paper_window(fit["k"], pk_lo, pk_hi, hd_k)
+            k_back = paper_point_in_ci(pk, bs["k"])
             A_in = (pA_lo - hd_A) <= fit["A"] <= (pA_hi + hd_A)
             A_back = bs["A"][0] <= pA <= bs["A"][1]
             r2_ok = abs(fit["r_squared"] - pR2) <= 0.01
@@ -393,13 +455,13 @@ def main() -> int:
     # ------------------------------------------------------------ negative control
     print("=" * 78)
     print("NEGATIVE CONTROL(S)")
-    cell = pooled[(pooled.alt_shell == "550") & (pooled.gen_pooled == "v1.x")]
-    sub = cell[cell.dr_hifi_km > 0]
-    x = np.log10(sub.actual_dt_sec.to_numpy() / 3600.0)
-    y = np.log10(sub.dr_hifi_km.to_numpy())
+    sub, x, y = hifi_cell(pooled)
+    sat = sub.norad_id.to_numpy()
     base = fit_powerlaw(x, y)
-    lo, hi = 0.95, 1.04  # paper's printed 95% CI for this cell's hi-fid k
-    print(f"  cell 550/v1.x hi-fid: k {base['k']:.3f}, paper CI [{lo}, {hi}]")
+    bs_base = bootstrap(x, y, sat)
+    pk, lo, hi = control_row(t5)  # paper k and printed CI for this cell, from table5
+    print(f"  cell 550/v1.x hi-fid: k {base['k']:.3f}, paper k {pk:.2f} CI [{lo}, {hi}], "
+          f"our CI [{bs_base['k'][0]:.3f}, {bs_base['k'][1]:.3f}]")
 
     # Control 1 (the pre-registered one): one satellite x10. It did NOT flip in
     # this run and is kept on record: a constant factor on a subset barely moves
@@ -429,6 +491,26 @@ def main() -> int:
     print(f"  control 3: slope injection +1 -> k {k3:.3f} (expected ~{base['k'] + 1:.3f}); "
           f"flip: {'YES' if flip3 else 'NO'}")
 
+    # PC-1/NC-2 (pre-registered in CLAIMS.md v3, before this run): PC-1 multiplies
+    # every error by 10 (y+1); NC-2 multiplies every error by dt/1h (y+x). OLS
+    # identities force k and its bootstrap CI to be unchanged under PC-1 and
+    # shifted by exactly +1 under NC-2, so the two-sided C2 verdict must stay
+    # PASS under PC-1 and flip to FAIL under NC-2 (window width 0.10 < 1).
+    y_pos = y + 1.0
+    k_pos = fit_powerlaw(x, y_pos)["k"]
+    bs_pos = bootstrap(x, y_pos, sat)
+    v_pos = c2_verdict(k_pos, bs_pos["k"], pk, lo, hi)
+    y_neg = y + x
+    k_neg = fit_powerlaw(x, y_neg)["k"]
+    bs_neg = bootstrap(x, y_neg, sat)
+    v_neg = c2_verdict(k_neg, bs_neg["k"], pk, lo, hi)
+    print(f"  PC-1 (pre-registered v3): every error x10 -> k {k_pos:.6f} "
+          f"CI [{bs_pos['k'][0]:.6f}, {bs_pos['k'][1]:.6f}] C2 {'PASS' if v_pos else 'FAIL'} "
+          f"(must stay PASS)")
+    print(f"  NC-2 (pre-registered v3): every error x(dt/1h) -> k {k_neg:.6f} "
+          f"CI [{bs_neg['k'][0]:.6f}, {bs_neg['k'][1]:.6f}] C2 {'PASS' if v_neg else 'FAIL'} "
+          f"(must flip to FAIL; expected k {base['k'] + 1:.6f})")
+
     flipped = flip2 and flip3
     record("NC", "negative control (pre-registered, control 1)", f"k in [{lo}, {hi}]",
            f"k {k1:.3f}", "FAIL",
@@ -436,6 +518,14 @@ def main() -> int:
     record("NC-posthoc", "controls 2+3 (added after control 1 failed)", f"k in [{lo}, {hi}]",
            f"wrong column k {k2:.3f}, slope+1 k {k3:.3f}", "PASS" if flipped else "FAIL",
            note="post hoc - not a pass basis for the pre-registered control")
+    record("PC-1", "positive control v3 (every error x10)", "verdict unchanged",
+           f"k {k_pos:.6f}, verdict {'PASS' if v_pos else 'FAIL'}",
+           "PASS" if v_pos else "FAIL",
+           note="pre-registered CLAIMS.md v3; slope(y+1)=slope(y) exactly")
+    record("NC-2", "negative control v3 (every error x dt/1h)", "verdict flips to FAIL",
+           f"k {k_neg:.6f}, verdict {'PASS' if v_neg else 'FAIL'}",
+           "PASS" if not v_neg else "FAIL",
+           note="pre-registered CLAIMS.md v3; slope(y+x)=slope(y)+1 exactly")
     print()
 
     # ------------------------------------------------------------ summary
@@ -449,7 +539,8 @@ def main() -> int:
     n_cnc = sum(r["status"] == "could_not_check" for r in RESULTS)
     print(f"\n  PASS {n_pass}, FAIL {n_fail}, could_not_check {n_cnc} / {len(RESULTS)}")
     print("  No tolerance was changed and no row was dropped.")
-    print("  The negative control was redefined post hoc: the pre-registered control 1 did not flip.")
+    print("  Control 1 (pre-registered v1) did not flip and stays FAIL; controls 2+3 are post hoc.")
+    print("  PC-1/NC-2 were pre-registered in CLAIMS.md v3 before this run; see NEGATIVE CONTROL(S).")
     return 0
 
 

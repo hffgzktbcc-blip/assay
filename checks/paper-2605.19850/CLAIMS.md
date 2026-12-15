@@ -1,12 +1,14 @@
 # Claims under check: How long can you trust a Starlink TLE?
 
-> **Negative-control status - read this before citing any result.** The pre-registered
-> negative control did NOT flip: multiplying one satellite's `dr_hifi_km` values by 10 in
-> cell 550/v1.x moved k only from 0.995 to 1.008, inside the paper's printed CI
-> [0.95, 1.04]. Only the two controls added afterwards (wrong column, injected slope) flipped,
-> and they are post hoc. The "PASS 9" count in `check-output.txt` must not be cited as a
-> validated check until a pre-registered control flips. There is no validated
-> pre-registered negative control for this check.
+> **Negative-control status.** The v1 pre-registered control did NOT flip and stays FAIL on
+> record: multiplying one satellite's `dr_hifi_km` values by 10 in cell 550/v1.x moved k only
+> from 0.995 to 1.008, inside the paper's printed CI [0.95, 1.04]. Controls NC-2/PC-1 were
+> pre-registered in revision v3 below, before the validating run, with flips forced by OLS
+> identities (see the design note). Observed: NC-2 moved k 0.994602 -> 1.994602 (bootstrap CI
+> [0.950366, 1.037198] -> [1.950366, 2.037198]), flipping the two-sided C2 verdict PASS -> FAIL;
+> PC-1 (every error x10) left k and its CI exactly unchanged, verdict PASS. Controls 2 and 3
+> remain post hoc. The PASS count in `check-output.txt` (PASS 11, FAIL 1 - control 1 kept on
+> record - could_not_check 1 / 13) is now backed by a pre-registered control that flips.
 
 Paper: D. Jankovic, "How long can you trust a Starlink TLE? An empirical comparison of
 SGP4 and high-fidelity propagation against operator-updated truth across a
@@ -85,6 +87,12 @@ under a constant shift and shifted by exactly a under `y + a*x`.
 Control 1 failed because a constant on one satellite (69 of 2,623 pairs) tilts the slope only
 in proportion to that subset's leverage; no identity forces it out of a width-0.10 window.
 NC-2/PC-1 apply to every pair with an exactly known effect. Controls 2 and 3 remain post hoc.
+
+Outcome of the v3 validating run (`check.py --control`, and the control section of the full
+run; identical numbers): base k 0.994602, CI [0.950366, 1.037198], C2 PASS. PC-1: k 0.994602,
+CI unchanged, C2 PASS (recorded PASS). NC-2: k 1.994602, CI [1.950366, 2.037198], C2 FAIL
+(recorded PASS, i.e. the control flipped as registered). The pre-registered v3 control flips;
+the v1 control 1 remains FAIL on record.
 
 ## Method deviations to record
 
