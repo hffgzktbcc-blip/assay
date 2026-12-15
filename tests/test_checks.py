@@ -30,6 +30,20 @@ class TestShippedChecks(unittest.TestCase):
             if check.get("fetch"):
                 self.assertTrue((path.parent / check["fetch"]).is_file(), check["id"])
 
+    def test_build_tag_checks_have_a_docker_context(self):
+        for path in sorted(CHECKS.glob("*/check.json")):
+            check = load_check(path)
+            needs_context = any(
+                target.get("build_tag") for target in check["targets"].values()
+            )
+            if needs_context:
+                dockerfile = ROOT / "docker-ctx" / check["id"] / "Dockerfile"
+                self.assertTrue(
+                    dockerfile.is_file(),
+                    f"{check['id']}: build_tag set but "
+                    f"{dockerfile.relative_to(ROOT)} is missing",
+                )
+
     def test_no_home_paths(self):
         for path in CHECKS.rglob("*"):
             if path.is_file() and "__pycache__" not in path.parts and "data" not in path.parts and "repo" not in path.parts:
