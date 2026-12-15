@@ -32,6 +32,19 @@ class TestLoader(unittest.TestCase):
 
 
 class TestRunnerNative(unittest.TestCase):
+    def test_missing_input_is_named_before_anything_runs(self):
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d)
+            p = write_check(base / "check", {
+                "id": "x", "script": "s.py", "inputs": ["data.csv"], "fetch": "fetch_input.py",
+                "targets": {"native": {"kind": "native"}}})
+            (base / "check" / "s.py").write_text("print(1)\n")
+            with self.assertRaises(FileNotFoundError) as cm:
+                run_check(load_check(p), "native", 10, base)
+            self.assertIn("data.csv", str(cm.exception))
+            self.assertIn("fetch_input.py", str(cm.exception))
+            self.assertFalse((base / "receipts").exists())
+
     def test_receipt_and_hash(self):
         with tempfile.TemporaryDirectory() as d:
             base = Path(d)

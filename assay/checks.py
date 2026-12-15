@@ -13,5 +13,6 @@ def load_check(path) -> dict:
             raise ValueError(f"check {path} is missing '{key}'")
     data.setdefault("args", [])
     data.setdefault("inputs", [])
+    data.setdefault("fetch", None)  # script that downloads inputs kept out of git
     data["_dir"] = str(path.parent)
     return data

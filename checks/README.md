@@ -1,18 +1,28 @@
 # Checks
 
-Both checks ask one question: does the same script print the same bytes on two targets? Neither
+All three checks ask one question: does the same script print the same bytes on two targets? None
 tests a number from a paper.
 
 | check | what runs | targets |
 |---|---|---|
 | `numpy-linalg` | numpy solve, eigvalsh and SVD on a seeded 200x200 matrix | Docker arm64, ounce-core Tier-4 |
 | `scipy-opt` | scipy least squares on the Rosenbrock function | Docker arm64, ounce-core Tier-4 |
+| `2202.03401-fit` | trapezoid least-squares fit of one XO-3 TESS transit window (864 points, arXiv 2202.03401 follow-up) | Docker arm64, ounce-core Tier-3 and Tier-4 |
 
 ## Before you run one
 
 `check.json` holds placeholders. Set `binary` to your ounce-core build and `rootfs` to an arm64
 rootfs that has `/usr/bin/python3.12`, numpy and scipy (last run: numpy 1.26.4, scipy 1.11.4). The Docker target needs a local image named
 `machine-check:latest` with the same packages; neither the image nor the rootfs is in this repository.
+
+## Data that stays out of git
+
+`2202.03401-fit` reads `fit_window.csv`, which is not stored here. Run
+`python3 checks/2202.03401-fit/fetch_input.py` first: it downloads the file from a fixed commit of
+[ounce-artifacts](https://github.com/hffgzktbcc-blip/ounce-artifacts) and refuses it unless its
+SHA-256 is `cfdf87241e904d4f5f021e98f95b48eff3cd5dbc56e63d039854703ea32db10d`. The runner stops with
+a clear message if the file is missing. The earlier ounce-core run archives for this check live in
+ounce-artifacts (`papers/2202.03401/2026-12-12/machine-check/`), not here.
 
 ## Last run
 
@@ -22,5 +32,7 @@ rootfs that has `/usr/bin/python3.12`, numpy and scipy (last run: numpy 1.26.4, 
 |---|---|---|
 | `numpy-linalg` | `0c3dcb4a658020ce158ec28f4454bf3cea798e2f0df1d3c396bd82a16a94725b` | same hash in the 12 Dec receipt; not rerun on 14 Dec |
 | `scipy-opt` | `6a52707fad53bef96e139932fde8611c8113a0812dff909ef9d0ce109de950b2` | same hash in the 12 Dec receipt; not rerun on 14 Dec |
+
+`2202.03401-fit` has no run recorded with this runner yet. On a host numpy 2.0.2 / scipy 1.13.1, `fit_guest.py` runs and prints a result that differs in the last digits from the 12 Dec native receipt, which is why the comparison is always between targets built from the same rootfs.
 
 Another rootfs or package version can print different bytes. A match is evidence, not proof.
