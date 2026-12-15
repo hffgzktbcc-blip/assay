@@ -45,7 +45,11 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
 
     if a.cmd == "run":
-        check = load_check(Path(a.checks_dir) / a.check / "check.json")
+        # Resolve once, here: the check dir is used both as the subprocess
+        # cwd and in the (relative) script path, so a relative --checks-dir
+        # would otherwise be applied twice and the script would not be found.
+        checks_dir = Path(a.checks_dir).resolve()
+        check = load_check(checks_dir / a.check / "check.json")
         targets = a.targets.split(",")
         with ThreadPoolExecutor(max_workers=a.jobs) as ex:
             futs = [ex.submit(run_check, check, t, a.timeout, Path(a.base)) for t in targets]

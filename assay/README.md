@@ -7,7 +7,8 @@ Standard library only. Run it from the repository root:
     python3 -m assay.cli compare --check <id> --targets native,ounce-core
 
 A check is `checks/<id>/check.json` with its script beside it; `--checks-dir` picks another folder
-(give an absolute path). The checks that ship here are listed in [checks/README.md](../checks/README.md):
+(absolute or relative to the current directory). The checks that ship here are listed in
+[checks/README.md](../checks/README.md):
 
 ```json
 {
@@ -39,6 +40,5 @@ hashes are equal.
 - `compare` reads the newest receipt per target. If a run failed to start (for example, the binary
   is missing), no new receipt is written and an older one is read: check that `run` succeeded.
 - `compare` does not check that two receipts came from the same script or inputs.
-- A relative `--checks-dir` does not work yet; use an absolute path or the default.
 - Receipt JSON stores paths relative to `--base`. The captured `.out` and `.err` files are whatever
   the script printed and can contain your directory names: read them before publishing.

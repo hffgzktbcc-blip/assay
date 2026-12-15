@@ -1,4 +1,4 @@
-import json, hashlib, sys, unittest, tempfile
+import json, hashlib, os, sys, unittest, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -177,6 +177,38 @@ class TestCli(unittest.TestCase):
             self.assertEqual(rc, 0)
             recs = list((base / "receipts" / "smoke").glob("*.json"))
             self.assertEqual(len(recs), 2)
+
+    def test_relative_checks_dir_matches_absolute(self):
+        # A relative --checks-dir must not be resolved twice (once as the
+        # subprocess cwd and again for the script path). Run both forms
+        # from the repo root and require the same receipts.
+        orig = Path.cwd()
+        try:
+            with tempfile.TemporaryDirectory(dir=ROOT) as d_abs, \
+                    tempfile.TemporaryDirectory(dir=ROOT) as d_rel:
+                base_abs, base_rel = Path(d_abs), Path(d_rel)
+                self._smoke(base_abs)
+                self._smoke(base_rel)
+                rc = cli.main(["run", "--check", "smoke", "--targets", "a,b", "--jobs", "2",
+                               "--checks-dir", str(base_abs / "checks"), "--base", str(base_abs)])
+                self.assertEqual(rc, 0)
+                abs_recs = [json.loads(p.read_text())
+                            for p in sorted((base_abs / "receipts" / "smoke").glob("*.json"))]
+                self.assertEqual(len(abs_recs), 2)
+                os.chdir(ROOT)
+                rel_checks = base_rel.relative_to(ROOT) / "checks"
+                self.assertFalse(rel_checks.is_absolute())
+                rc = cli.main(["run", "--check", "smoke", "--targets", "a,b", "--jobs", "2",
+                               "--checks-dir", str(rel_checks), "--base", str(base_rel)])
+                self.assertEqual(rc, 0)
+                rel_recs = [json.loads(p.read_text())
+                            for p in sorted((base_rel / "receipts" / "smoke").glob("*.json"))]
+                self.assertEqual(len(rel_recs), 2)
+                self.assertTrue(all(r["exit"] == 0 for r in rel_recs), rel_recs)
+                self.assertEqual(sorted(r["stdout_sha256"] for r in rel_recs),
+                                 sorted(r["stdout_sha256"] for r in abs_recs))
+        finally:
+            os.chdir(orig)
 
     def test_compare_match_and_mismatch(self):
         with tempfile.TemporaryDirectory() as d:
