@@ -5,3 +5,4 @@ examples/s42496/out.txt
 receipts/
 docker-ctx/
 checks/2202.03401-fit/fit_window.csv
+checks/paper-2605.19850/data/

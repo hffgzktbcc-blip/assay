@@ -1,0 +1,163 @@
+INDEPENDENT CHECK OF arXiv:2605.19850 (Jankovic 2026)
+Pre-registered claims and tolerances: CLAIMS.md
+Method: own OLS/LRT reimplementation of Sec. 3.8.1; the GMAT sweep is not rerun.
+
+Input pins (sha256):
+  _truth_floor.parquet             8fe87f87378d982178435e4450bfd8cf1dc17058b56c8cf5c349ce5b84b30350
+  all_runs.parquet                 efc09cbb278274768356955462e1c1291871cdc839e6f2f8dfe6b9d4793c2563
+  all_runs_cda_high.parquet        a62b3deff9e646363baaeda3513b895fbdb7322ca7835755c9d8b7e4de4480f4
+  all_runs_cda_low.parquet         8911d7a911e1a6e32788a87d59e206ddcddc1330a1296f7ea1e62ce5fcca26d3
+  all_runs_maneuver_augment.parquet 11b0163cedcb8276ed7f05b706a6a394d610356bcf5dd1eb3757e89de930b3f6
+  tles_cache_200m.parquet          a0fb66d6f2beb0f46ba715bdd96a16635257b9e824dbbea735c2270f1d2a2318
+  tles_cache_50m.parquet           20e60c1aae8edbac9a91e2fe9e799243964af01bdf32ebeb89d736f717821483
+  table2_corpus.csv                2ca0b535464ea1e42bae715312f5bc3b1a56ea6c3b0f83fc740a3218f06bb8e4
+  table5_powerlaw.csv              4f8d0e96aba74ffa42063adb4963e1160c0242ee373561859b28692e749bde9b
+  table_cda_sensitivity.csv        8d22cdcc58a876d6c0bdaae33419a3d64144429f69bf70ee137967beeeb1f92c
+  table_maneuver_threshold.csv     14380984c62f16878ede5c9c8e758dc700a29be97690d5c98f1cd027e3596e90
+  table_propagator_wins.csv        aef795d055dadb0b1abbf1b69ce22ea020e1c0b26767cbb4120c52ac6a202915
+
+==============================================================================
+C1: corpus composition (Table 2)
+  540 v1.0     paper     52  ours     52  PASS
+  540 v1.5     paper   7427  ours   7427  PASS
+  540 v2-mini  paper      0  ours      0  PASS
+  540 total    paper   7479  ours   7479  PASS
+  550 v1.0     paper     37  ours     37  PASS
+  550 v1.5     paper   2586  ours   2586  PASS
+  550 v2-mini  paper   6908  ours   6908  PASS
+  550 total    paper   9531  ours   9531  PASS
+  560 v1.0     paper     65  ours     65  PASS
+  560 v1.5     paper   4629  ours   4629  PASS
+  560 v2-mini  paper   2937  ours   2937  PASS
+  560 total    paper   7631  ours   7631  PASS
+  total v1.0     paper    154  ours    154  PASS
+  total v1.5     paper  14642  ours  14642  PASS
+  total v2-mini  paper   9845  ours   9845  PASS
+  total total    paper  24641  ours  24641  PASS
+  satellites: paper 501  ours 501  PASS
+  rows == distinct (sat, bucket, t_i, t_j): True  (one row per pair)
+
+Generation pooling: v1.0 pooled into v1.5 -> v1.x (a (shell, v1.0, bucket) cell had < 30 pairs)
+
+==============================================================================
+C2-C5: Table 5 power-law fits (own bootstrap 1000x, seed 42)
+  540 v1.x     sgp4  n= 7479  k ours 0.842 paper 0.84 [0.82, 0.87] in-CI Y back Y ourCI [0.816, 0.869] n_used 1000 | A ours 0.1852 paper 0.19 in-CI Y back Y ourCI [0.1699, 0.2029] | R2 ours 0.402 paper 0.40 Y
+      p_lrt_k1: ours 1.294e-39 paper <1e-3 PASS
+      p_lrt_k2: ours 0.000e+00 paper <1e-3 PASS
+  540 v1.x     hifi  n= 7479  k ours 1.279 paper 1.28 [1.26, 1.30] in-CI Y back Y ourCI [1.260, 1.298] n_used 1000 | A ours 0.1259 paper 0.13 in-CI Y back Y ourCI [0.1167, 0.1362] | R2 ours 0.680 paper 0.68 Y
+      p_lrt_k1: ours 2.791e-159 paper <1e-3 PASS
+      p_lrt_k2: ours 0.000e+00 paper <1e-3 PASS
+  550 v1.x     sgp4  n= 2623  k ours 0.752 paper 0.75 [0.69, 0.83] in-CI Y back Y ourCI [0.693, 0.816] n_used 1000 | A ours 0.2313 paper 0.23 in-CI Y back Y ourCI [0.1918, 0.2796] | R2 ours 0.331 paper 0.33 Y
+      p_lrt_k1: ours 1.355e-31 paper <1e-3 PASS
+      p_lrt_k2: ours 0.000e+00 paper <1e-3 PASS
+  550 v1.x     hifi  n= 2623  k ours 0.995 paper 0.99 [0.95, 1.04] in-CI Y back Y ourCI [0.950, 1.037] n_used 1000 | A ours 0.2290 paper 0.23 in-CI Y back Y ourCI [0.1953, 0.2730] | R2 ours 0.548 paper 0.55 Y
+      p_lrt_k1: ours 7.595e-01 paper 0.760 PASS
+      p_lrt_k2: ours 0.000e+00 paper <1e-3 PASS
+  550 v2-mini  sgp4  n= 6908  k ours 1.443 paper 1.44 [1.42, 1.46] in-CI Y back Y ourCI [1.422, 1.462] n_used 1000 | A ours 0.0490 paper 0.049 in-CI Y back Y ourCI [0.0454, 0.0531] | R2 ours 0.767 paper 0.77 Y
+      p_lrt_k1: ours 0.000e+00 paper <1e-3 PASS
+      p_lrt_k2: ours 0.000e+00 paper <1e-3 PASS
+  550 v2-mini  hifi  n= 6908  k ours 1.147 paper 1.15 [1.10, 1.19] in-CI Y back Y ourCI [1.099, 1.194] n_used 1000 | A ours 0.1518 paper 0.15 in-CI Y back Y ourCI [0.1274, 0.1803] | R2 ours 0.669 paper 0.67 Y
+      p_lrt_k1: ours 7.117e-51 paper <1e-3 PASS
+      p_lrt_k2: ours 0.000e+00 paper <1e-3 PASS
+  560 v1.x     sgp4  n= 4694  k ours 0.857 paper 0.86 [0.82, 0.89] in-CI Y back Y ourCI [0.821, 0.896] n_used 1000 | A ours 0.1455 paper 0.15 in-CI Y back Y ourCI [0.1269, 0.1677] | R2 ours 0.412 paper 0.41 Y
+      p_lrt_k1: ours 2.002e-21 paper <1e-3 PASS
+      p_lrt_k2: ours 0.000e+00 paper <1e-3 PASS
+  560 v1.x     hifi  n= 4694  k ours 1.116 paper 1.12 [1.08, 1.15] in-CI Y back Y ourCI [1.081, 1.151] n_used 1000 | A ours 0.1479 paper 0.15 in-CI Y back Y ourCI [0.1331, 0.1674] | R2 ours 0.581 paper 0.58 Y
+      p_lrt_k1: ours 7.112e-17 paper <1e-3 PASS
+      p_lrt_k2: ours 0.000e+00 paper <1e-3 PASS
+  560 v2-mini  sgp4  n= 2937  k ours 1.322 paper 1.32 [1.29, 1.35] in-CI Y back Y ourCI [1.289, 1.351] n_used 1000 | A ours 0.0733 paper 0.073 in-CI Y back Y ourCI [0.0655, 0.0832] | R2 ours 0.727 paper 0.73 Y
+      p_lrt_k1: ours 7.356e-96 paper <1e-3 PASS
+      p_lrt_k2: ours 0.000e+00 paper <1e-3 PASS
+  560 v2-mini  hifi  n= 2937  k ours 1.151 paper 1.15 [1.11, 1.18] in-CI Y back Y ourCI [1.116, 1.185] n_used 1000 | A ours 0.1755 paper 0.18 in-CI Y back Y ourCI [0.1591, 0.1957] | R2 ours 0.658 paper 0.66 Y
+      p_lrt_k1: ours 1.619e-22 paper <1e-3 PASS
+      p_lrt_k2: ours 0.000e+00 paper <1e-3 PASS
+
+==============================================================================
+C6: propagator wins (hi-fid wins fraction)
+         540 6h  n paper  1957 ours  1957  L2 paper  34.6% ours  34.6%  along paper  35.6% ours  35.6%  PASS
+         540 1d  n paper  2854 ours  2854  L2 paper  17.6% ours  17.6%  along paper  17.5% ours  17.5%  PASS
+         540 3d  n paper  1748 ours  1748  L2 paper   6.5% ours   6.5%  along paper   6.5% ours   6.5%  PASS
+         540 7d  n paper   920 ours   920  L2 paper   5.4% ours   5.4%  along paper   5.4% ours   5.4%  PASS
+         550 6h  n paper  2031 ours  2031  L2 paper  39.8% ours  39.8%  along paper  42.8% ours  42.8%  PASS
+         550 1d  n paper  3351 ours  3351  L2 paper  30.3% ours  30.3%  along paper  30.4% ours  30.4%  PASS
+         550 3d  n paper  2587 ours  2587  L2 paper  45.1% ours  45.1%  along paper  45.1% ours  45.1%  PASS
+         550 7d  n paper  1562 ours  1562  L2 paper  60.2% ours  60.2%  along paper  60.2% ours  60.2%  PASS
+         560 6h  n paper  1433 ours  1433  L2 paper  23.9% ours  23.9%  along paper  26.8% ours  26.8%  PASS
+         560 1d  n paper  2725 ours  2725  L2 paper  26.4% ours  26.4%  along paper  26.3% ours  26.3%  PASS
+         560 3d  n paper  2124 ours  2124  L2 paper  27.0% ours  27.0%  along paper  26.9% ours  26.9%  PASS
+         560 7d  n paper  1349 ours  1349  L2 paper  26.7% ours  26.7%  along paper  26.6% ours  26.6%  PASS
+      pooled 6h  n paper  5421 ours  5421  L2 paper  33.7% ours  33.7%  along paper  36.0% ours  36.0%  PASS
+      pooled 1d  n paper  8930 ours  8930  L2 paper  25.1% ours  25.1%  along paper  25.0% ours  25.0%  PASS
+      pooled 3d  n paper  6459 ours  6459  L2 paper  28.7% ours  28.7%  along paper  28.7% ours  28.7%  PASS
+      pooled 7d  n paper  3831 ours  3831  L2 paper  35.3% ours  35.3%  along paper  35.2% ours  35.2%  PASS
+
+==============================================================================
+C7a: maneuver-threshold baseline medians (100 m corpus); C7b shifts are not recomputable
+  C7a 540 6h  paper    1.57  ours   1.5675  PASS
+  C7b 540 6h  release 50m/200m shifts  -5.5/  2.2%  could_not_check (the 50m/200m run parquets are not in the bundle)
+  C7a 540 1d  paper    8.90  ours   8.8958  PASS
+  C7b 540 1d  release 50m/200m shifts  -4.8/  1.3%  could_not_check (the 50m/200m run parquets are not in the bundle)
+  C7a 540 3d  paper   36.40  ours  36.3962  PASS
+  C7b 540 3d  release 50m/200m shifts  -5.7/  1.2%  could_not_check (the 50m/200m run parquets are not in the bundle)
+  C7a 540 7d  paper  110.80  ours 110.8025  PASS
+  C7b 540 7d  release 50m/200m shifts  -6.9/  1.3%  could_not_check (the 50m/200m run parquets are not in the bundle)
+  C7a 550 6h  paper    1.50  ours   1.5032  PASS
+  C7b 550 6h  release 50m/200m shifts  -7.1/  3.9%  could_not_check (the 50m/200m run parquets are not in the bundle)
+  C7a 550 1d  paper    6.40  ours   6.4009  PASS
+  C7b 550 1d  release 50m/200m shifts  -5.1/  3.6%  could_not_check (the 50m/200m run parquets are not in the bundle)
+  C7a 550 3d  paper   22.00  ours  21.9955  PASS
+  C7b 550 3d  release 50m/200m shifts  -4.1/  1.9%  could_not_check (the 50m/200m run parquets are not in the bundle)
+  C7a 550 7d  paper   68.55  ours  68.5515  PASS
+  C7b 550 7d  release 50m/200m shifts  -3.0/  0.6%  could_not_check (the 50m/200m run parquets are not in the bundle)
+  C7a 560 6h  paper    1.43  ours   1.4303  PASS
+  C7b 560 6h  release 50m/200m shifts  -4.7/  3.5%  could_not_check (the 50m/200m run parquets are not in the bundle)
+  C7a 560 1d  paper    6.14  ours   6.1446  PASS
+  C7b 560 1d  release 50m/200m shifts  -5.7/  4.4%  could_not_check (the 50m/200m run parquets are not in the bundle)
+  C7a 560 3d  paper   21.86  ours  21.8637  PASS
+  C7b 560 3d  release 50m/200m shifts  -3.3/  0.6%  could_not_check (the 50m/200m run parquets are not in the bundle)
+  C7a 560 7d  paper   69.87  ours  69.8670  PASS
+  C7b 560 7d  release 50m/200m shifts  -0.1/  0.6%  could_not_check (the 50m/200m run parquets are not in the bundle)
+  pooled 100m  paper 9.877034  ours 9.877034  PASS
+  C7b pooled release summary (not paper): 50m -19.48%, 200m +12.99%  could_not_check
+
+==============================================================================
+C8: CdA sensitivity (0.8x / 1.2x drag area)
+  550 6h  base paper   1.29 ours   1.2859  0.8x paper  -1.4% ours   -1.4%  1.2x paper   1.4% ours    1.4%  PASS
+  550 1d  base paper   6.60 ours   6.6033  0.8x paper  -0.4% ours   -0.4%  1.2x paper  -2.4% ours   -2.4%  PASS
+  550 3d  base paper  23.35 ours  23.3528  0.8x paper  -9.1% ours   -9.1%  1.2x paper   2.1% ours    2.1%  PASS
+  550 7d  base paper  77.20 ours  77.2039  0.8x paper  -9.4% ours   -9.4%  1.2x paper   5.8% ours    5.8%  PASS
+  560 6h  base paper   1.76 ours   1.7565  0.8x paper   0.2% ours    0.2%  1.2x paper   0.7% ours    0.7%  PASS
+  560 1d  base paper   8.12 ours   8.1178  0.8x paper  -2.4% ours   -2.4%  1.2x paper   2.3% ours    2.3%  PASS
+  560 3d  base paper  31.47 ours  31.4678  0.8x paper  -4.8% ours   -4.8%  1.2x paper   4.8% ours    4.8%  PASS
+  560 7d  base paper  72.38 ours  72.3838  0.8x paper -12.4% ours  -12.4%  1.2x paper  12.4% ours   12.4%  PASS
+  pooled baseline: release summary 15.735298  ours 15.735298  PASS
+  pooled 0.8x shift: release summary -0.073633  ours -0.073633  PASS
+  pooled 1.2x shift: release summary 0.021526  ours 0.021526  PASS
+  max abs relative shift (cells): release summary 0.123687  ours 0.123687  PASS
+  PAPER PROSE (discrepancy, lead L4): baseline 19.5 km, pooled -8.9%/+11.0%, per-cell peak +-17.1% - not reproduced
+
+==============================================================================
+NEGATIVE CONTROL(S)
+  cell 550/v1.x hi-fid: k 0.995, paper CI [0.95, 1.04]
+  control 1: sat 53212 (69 pairs) x10 -> k 1.008; flip: NO
+  control 2: wrong column (dr_sgp4 in the hi-fid cell) -> k 0.752; flip: YES
+  control 3: slope injection +1 -> k 1.995 (expected ~1.995); flip: YES
+
+==============================================================================
+COMPACT SUMMARY
+  claim  check                          status           tol
+  C1     corpus counts                  PASS             exact
+  C2     Table 5 k                      PASS             two-sided CI
+  C3     Table 5 A                      PASS             two-sided CI
+  C4     Table 5 R2                     PASS             abs<=0.01
+  C5     Table 5 LRT categories         PASS             category / 0.05
+  C6     hi-fid wins fraction           PASS             0.1 pp
+  C7a    maneuver baseline medians      PASS             0.005 km per cell; 0.001 km pooled
+  C7b    50m/200m shifts                could_not_check  
+  C8a    CdA medians + shifts           PASS             0.005 km; 0.1 pp cell; 1e-9 baseline; 0.05 pp pooled; 0.1 pp max
+  NC     negative control (pre-registered, control 1) FAIL             
+  NC-posthoc controls 2+3 (added after control 1 failed) PASS             
+
+  PASS 9, FAIL 1, could_not_check 1 / 11
+  No tolerance was changed and no row was dropped.
+  The negative control was redefined post hoc: the pre-registered control 1 did not flip.
