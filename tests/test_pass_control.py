@@ -30,7 +30,7 @@ def load_fetch():
 
 
 def fields(stdout: bytes) -> dict:
-    return dict(line.split("=", 1) for line in stdout.decode().splitlines())
+    return dict(line.split("=", 1) for line in stdout.decode().splitlines() if "=" in line)
 
 
 class TestFitPassControl(unittest.TestCase):
@@ -53,7 +53,7 @@ class TestFitPassControl(unittest.TestCase):
             raise unittest.SkipTest(f"could not fetch pinned real input: {e}")
         if rc != 0:
             cls.tmp.cleanup()
-            raise unittest.FailTest("fetch_input.py refused the pinned download")
+            raise AssertionError("fetch_input.py refused the pinned download")
 
     @classmethod
     def tearDownClass(cls):
