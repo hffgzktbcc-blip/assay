@@ -1,0 +1,28 @@
+Palmer penguin size dimorphism check (second domain: biology)
+Paper: Gorman et al., PLoS ONE 9(3): e90081 (2014), doi:10.1371/journal.pone.0090081
+Data:  palmerpenguins penguins_raw.csv (CC0 1.0), pinned commit, fetched by fetch_data.py
+Inputs (SHA-256 verified):
+  penguins_raw.csv     sha256 ok
+Rule (CLAIMS.md, fixed before this recorded run):
+  SDI = larger-sex mean / smaller-sex mean - 1, negative when males are larger;
+  reproduce iff all 12 Table 2 SDIs are within 0.01 of the printed values.
+Analysis set (sex known, clutch completion Yes): n=298 (Adelie 132, Chinstrap 54, Gentoo 112)
+Table 2 SDIs, primary reading:
+  Adelie     Culmen length  computed -0.0850  printed -0.09  diff +0.0050  PASS
+  Adelie     Culmen depth   computed -0.0825  printed -0.08  diff -0.0025  PASS
+  Adelie     Flipper length computed -0.0224  printed -0.02  diff -0.0024  PASS
+  Adelie     Body mass      computed -0.1941  printed -0.20  diff +0.0059  PASS
+  Chinstrap  Culmen length  computed -0.1070  printed -0.11  diff +0.0030  PASS
+  Chinstrap  Culmen depth   computed -0.0946  printed -0.10  diff +0.0054  PASS
+  Chinstrap  Flipper length computed -0.0476  printed -0.05  diff +0.0024  PASS
+  Chinstrap  Body mass      computed -0.0997  printed -0.10  diff +0.0003  PASS
+  Gentoo     Culmen length  computed -0.0829  printed -0.08  diff -0.0029  PASS
+  Gentoo     Culmen depth   computed -0.1001  printed -0.10  diff -0.0001  PASS
+  Gentoo     Flipper length computed -0.0410  printed -0.04  diff -0.0010  PASS
+  Gentoo     Body mass      computed -0.1667  printed -0.17  diff +0.0033  PASS
+Positive control (primary reading): 12/12 within 0.01, 9/12 within 0.005 (strict rounding) - PASS
+Negative control (MALE/FEMALE labels swapped): 0/12 within 0.01 - FAIL
+Sensitivity (no clutch-completion filter): n=333 (Adelie 146, Chinstrap 68, Gentoo 119); 10/12 within 0.01 - FAIL
+VERDICT: the printed Table 2 SDIs are reproduced under the paper's exclusion
+         (all 12 within one printed digit, 0.01).
+Scope: Table 2 SDIs only; not the paper's models, and not about the authors.
