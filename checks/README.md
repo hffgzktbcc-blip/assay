@@ -81,10 +81,11 @@ check does not say the paper is right or wrong. A match is evidence, not proof.
 
 ## `paper-firas-1996` (a paper check, not a runner check)
 
-An independent check of the COBE/FIRAS CMB monopole spectrum (Fixsen et al. 1996, ApJ 473, 576;
+A consistency check of the COBE/FIRAS CMB monopole spectrum (Fixsen et al. 1996, ApJ 473, 576;
 Fixsen & Mather 2002, ApJ 581, 817): it refits the released 43-point spectrum with a Planck
-function and tests the published residual column against its errors.
-Claims and tolerances: `paper-firas-1996/CLAIMS.md`.
+function and tests the published residual column against its errors. The data column is itself
+built from a 2.725 K blackbody, so refitting T is near-circular for C1 - it is not an independent
+temperature determination. Claims, tolerances and the disclosed limit: `paper-firas-1996/CLAIMS.md`.
 
 ```
 python3 checks/paper-firas-1996/fetch_data.py   # downloads the LAMBDA spectrum file, refuses unless its SHA-256 matches
