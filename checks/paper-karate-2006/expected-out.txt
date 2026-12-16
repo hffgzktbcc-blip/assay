@@ -1,0 +1,39 @@
+Karate club modularity check (Newman 2006, Table I)
+Paper: M. E. J. Newman, PNAS 103, 8577 (2006), doi:10.1073/pnas.0601602103
+       "Modularity and community structure in networks", arXiv:physics/0602124
+Data:  karate.gml, Zachary's karate club friendship network (1977),
+       from M. E. J. Newman's network data page, fetched by fetch_data.py
+Inputs (SHA-256 verified):
+  karate.gml                     sha256 ok
+Network: 34 vertices, 78 edges
+Rule (CLAIMS.md, fixed before this recorded run):
+  C1  run the paper's algorithm (leading modularity eigenvector + vertex
+      moving, recursively); PASS iff |Q - 0.419| <= 0.0005 (Table I prints 0.419)
+Algorithm:
+  34:    beta1 = +4.977080  split 17 + 17 (Qg = 0.371795)
+  17:    beta1 = +1.173600  split 12 + 5 (Qg = 0.030243)
+  17:    beta1 = +0.808902  split 11 + 6 (Qg = 0.016765)
+  12:    beta1 = +0.163755  stop (best split Qg = 0.000000)
+  5:     beta1 = +0.000000  stop (no positive eigenvalue)
+  11:    beta1 = +0.000000  stop (no positive eigenvalue)
+  6:     beta1 = +0.000000  stop (no positive eigenvalue)
+Final division: 4 communities, sizes 5, 6, 11, 12
+  [4, 5, 6, 10, 16]
+  [23, 24, 25, 27, 28, 31]
+  [8, 14, 15, 18, 20, 22, 26, 29, 30, 32, 33]
+  [0, 1, 2, 3, 7, 9, 11, 12, 13, 17, 19, 21]
+Q exact (final partition)  = 49/117 = 0.418803418803
+Q hierarchical (algorithm) = 0.418803418803  (difference -5.6e-17)
+Paper Table I (karate)     = 0.419
+|Q - 0.419| = 0.000197 <= 0.0005  C1 PASS
+Controls:
+  PC-1 relabel vertices, i -> (7*i + 3) mod 34: Q = 49/117  delta = 0.0e+00  PASS (Q must not move)
+  NC-1 degree-preserving double-edge swaps (780, LCG seed 1): Q = 0.289201  FAIL, as required (must leave the window)
+VERDICT: the paper's algorithm on the released karate club network gives
+         Q = 49/117 = 0.418803, which reproduces Table I's 0.419 at its printed
+         precision; the same network relabeled gives the same Q, and a
+         degree-preserving shuffle does not.
+Scope: this checks one table entry of the paper's heuristic, not its other
+       networks; the global optimum is 0.4198 in the later literature, so
+       the paper's 0.419 is the value of this heuristic, not the maximum.
+       A match is evidence, not proof.
