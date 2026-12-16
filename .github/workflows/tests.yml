@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install test dependencies
-        run: python3 -m pip install numpy==2.5.5
+        run: python3 -m pip install numpy==2.0.2
       - name: Unit tests
         run: python3 -m unittest discover -s tests
       - name: "Control: the comparison must pass known-good rows and fail changed ones"
