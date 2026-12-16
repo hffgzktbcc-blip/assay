@@ -21,7 +21,7 @@ jobs:
         run: python3 -m pip install numpy==2.5.5
       - name: Unit tests
         run: python3 -m unittest discover -s tests
-      - name: Control: the comparison must pass known-good rows and fail changed ones
+      - name: "Control: the comparison must pass known-good rows and fail changed ones"
         run: python3 examples/s42496/rerun.py --control
       - name: Run the s42496 check (about 13 min)
         run: python3 -I examples/s42496/check.py > /tmp/s42496-out.txt
