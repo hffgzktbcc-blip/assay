@@ -69,6 +69,27 @@ still fails. `--compare` remains the strict author-platform pin.
 Before this, the CI step compared `expected-out.txt` with itself. It could never fail
 (audit 2026-12-14, assay M2).
 
+## List the checks
+
+`python3 -m assay.cli list` prints one line per check under `checks/` and
+`examples/`: its name, domain, what it checks, the verdict its receipt records, and the
+receipt path.
+
+Some of the lines it prints:
+
+```
+paper-2605.19850 | paper | How long can you trust a Starlink TLE? | not reproduced | checks/paper-2605.19850/check-output.txt
+paper-firas-1996 | paper | the CMB monopole spectrum is a blackbody at 2.725 K (COBE/FIRAS) | match | checks/paper-firas-1996/expected-out.txt
+s42496-v2 | example | Table 2 of De Leo & Pontani (2022), doi 10.1007/s42496-022-00122-9 | could not check | examples/s42496-v2/RECEIPT.md
+scipy-opt | runner | scipy nonlinear least squares on the guest rootfs: Docker arm64 native vs ounce-core Tier-4. | no receipt
+```
+
+It reads recorded files only and runs nothing. `domain` is the kind of check: `runner`
+(it has a `check.json`), `paper`, or `example`. The verdict is `match`, `not reproduced` or
+`could not check`, read only from an explicit verdict statement in the receipt. A check with
+no receipt says `no receipt`; a receipt that states no overall verdict says `no verdict`.
+The index never invents one.
+
 ## Further reading
 
 - [SPEC.md](SPEC.md) — the v0 spec.

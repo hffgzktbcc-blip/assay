@@ -5,6 +5,11 @@ Standard library only. Run it from the repository root:
 
     python3 -m assay.cli run --check <id> --targets native,ounce-core --jobs 2
     python3 -m assay.cli compare --check <id> --targets native,ounce-core
+    python3 -m assay.cli list
+
+`list` prints one line per check under `checks/` and `examples/`: name, domain, what it
+checks, the verdict its receipt records and the receipt path. It runs nothing, and a
+check with no receipt says `no receipt`. See [README.md](../README.md#list-the-checks).
 
 A check is `checks/<id>/check.json` with its script beside it; `--checks-dir` picks another folder
 (absolute or relative to the current directory). The checks that ship here are listed in
