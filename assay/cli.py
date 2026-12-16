@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .checks import load_check
+from .index import check_lines
 from .runner import run_check
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,7 +43,14 @@ def main(argv=None) -> int:
     c.add_argument("--check", required=True)
     c.add_argument("--targets", required=True)
     c.add_argument("--base", default=str(ROOT))
+    ls = sub.add_parser("list")
+    ls.add_argument("--root", default=str(ROOT))
     a = ap.parse_args(argv)
+
+    if a.cmd == "list":
+        for line in check_lines(a.root):
+            print(line)
+        return 0
 
     if a.cmd == "run":
         # Resolve once, here: the check dir is used both as the subprocess
