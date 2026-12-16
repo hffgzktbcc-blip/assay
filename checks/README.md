@@ -9,6 +9,10 @@ tests a number from a paper.
 | `scipy-opt` | scipy least squares on the Rosenbrock function | Docker arm64, ounce-core Tier-4 |
 | `2202.03401-fit` | trapezoid least-squares fit of one XO-3 TESS transit window (864 points, arXiv 2202.03401 follow-up) | Docker arm64, ounce-core Tier-3 and Tier-4 |
 
+**CI:** `numpy-linalg`, `scipy-opt` and `2202.03401-fit` are NOT run in CI - the job has no arm64
+ounce-core binary, arm64 rootfs or `machine-check:latest` image. To run one locally, set `binary`
+and `rootfs` in its `check.json` and run its script (see "Before you run one").
+
 ## Before you run one
 
 `check.json` holds placeholders. Set `binary` to your ounce-core build and `rootfs` to an arm64
@@ -58,6 +62,9 @@ pre-registered control that flips. Controls 2 and 3 remain post hoc. The GMAT sw
 not rerun, so this tests the paper's statistics on its released output, not its orbit
 propagation. A match is evidence, not proof.
 
+**CI:** NOT run in CI - it needs the downloaded Zenodo bundle, which is not stored in this
+repository; run the two commands above locally.
+
 ## `paper-2610.19328` (a paper check, not a runner check)
 
 An independent check of Tables 4-6 of Wu et al. (2026), "ExoEcho III: a JWST survey for transit
@@ -79,6 +86,9 @@ control passes; C4, C6 and C7 (three sine amplitudes) do not meet the pre-regist
 posterior medians and this check reports least-squares optima. They stay as FAIL with the numbers printed; the
 check does not say the paper is right or wrong. A match is evidence, not proof.
 
+**CI:** NOT run in CI - it needs the authors' ~1.6 GB sparse clone, which is not stored in this
+repository; run the two commands above locally.
+
 ## `paper-firas-1996` (a paper check, not a runner check)
 
 A consistency check of the COBE/FIRAS CMB monopole spectrum (Fixsen et al. 1996, ApJ 473, 576;
@@ -97,6 +107,9 @@ T = 2.725009 K against the paper's 2.725 K. The controls are exact identities of
 scaling every intensity leaves T unchanged (PC-1 PASS), scaling every frequency by 1.10 moves
 T to 2.997509 K (NC-1 FAIL, as required), so `--control` prints FLIP OK. It does not test the
 paper's mu/y limits, the dipole or the raw interferograms. A match is evidence, not proof.
+
+**CI:** NOT run in CI - it needs the downloaded LAMBDA spectrum file, which is not stored in this
+repository; run the two commands above locally.
 
 ## `paper-karate-2006` (a paper check, not a runner check)
 
@@ -119,3 +132,6 @@ degree-preserving double-edge shuffle whose Q = 0.289201 leaves the window, so `
 prints FLIP OK. The paper's algorithm is a heuristic - the global optimum of this network is
 0.4198 in the later literature - so the check reproduces the paper's printed value, not a
 maximum. A match is evidence, not proof.
+
+**CI:** NOT run in CI - it needs the downloaded karate.zip, which is not stored in this
+repository; run the two commands above locally.

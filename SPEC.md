@@ -58,7 +58,8 @@ line count exactly, and bounds the numbers: the strict `1e-9` tolerance everywhe
 `miss(own P)`, which may move by 0.1 km. That one field is printed in km to 3 decimals and moved by
 up to 0.076 km between the recorded macOS arm64 output and a real Linux x86_64 run (audit
 2026-12-14, assay M1), so the strict numeric comparison alone is pinned to the author's platform
-and is a MISMATCH anywhere else. CI runs `check.py` for real and gates on `--verdicts`: a changed
+and is a MISMATCH anywhere else. CI runs `--control` first (the comparison must pass a known-good
+row and fail a changed one), then runs `check.py` for real and gates on `--verdicts`: a changed
 verdict word (including the modified-Jacobi drift line, which has no `|`), a changed line, a changed
 line count, or a number beyond the bound is a MISMATCH, exit 1. `--compare` remains the strict pin,
 and the strict SHA-256 is reported either way.

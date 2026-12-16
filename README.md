@@ -48,7 +48,12 @@ The results are:
 
 ### What CI runs
 
-CI runs `examples/s42496/check.py` for real (about 13 minutes). It then gates on
+CI runs `examples/s42496/rerun.py --control` first. It must pass: the comparison has to
+MATCH a known-good row, report a float tail inside the tolerance as SAME VERDICT (not a
+failure), and report MISMATCH for a 50% numeric change and for changed text. A comparison
+that can neither pass nor fail is not evidence.
+
+CI then runs `examples/s42496/check.py` for real (about 13 minutes) and gates on
 `--verdicts`. The default rerun gates on `--verdicts` too.
 
 `--verdicts` compares every line's words exactly and bounds the numbers. It uses the
