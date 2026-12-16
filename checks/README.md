@@ -97,3 +97,25 @@ T = 2.725009 K against the paper's 2.725 K. The controls are exact identities of
 scaling every intensity leaves T unchanged (PC-1 PASS), scaling every frequency by 1.10 moves
 T to 2.997509 K (NC-1 FAIL, as required), so `--control` prints FLIP OK. It does not test the
 paper's mu/y limits, the dipole or the raw interferograms. A match is evidence, not proof.
+
+## `paper-karate-2006` (a paper check, not a runner check)
+
+An independent check of one Table I entry of Newman (2006), "Modularity and community structure
+in networks" (PNAS 103, 8577, doi:10.1073/pnas.0601602103), the first computer-science (network
+science) check: it reimplements the paper's spectral modularity algorithm (leading eigenvector of
+the modularity matrix, Kernighan-Lin style vertex moving, recursive splitting) and runs it on
+Zachary's karate club network, where the paper prints Q = 0.419. Claims, the rule and the
+controls: `paper-karate-2006/CLAIMS.md`.
+
+```
+python3 checks/paper-karate-2006/fetch_data.py   # downloads karate.zip, refuses unless both SHA-256 pins match
+python3 checks/paper-karate-2006/check.py         # standard library only; under 1 s
+```
+
+The data (4.2 kB) is **not** stored here; `data/` is git-ignored. Result: C1 PASS,
+Q = 49/117 = 0.418803 against the paper's 0.419 (rule: |Q - 0.419| <= 0.0005, half a printed
+digit). PC-1 relabels the vertices and leaves the exact Q unchanged (delta 0); NC-1 is a seeded,
+degree-preserving double-edge shuffle whose Q = 0.289201 leaves the window, so `--control`
+prints FLIP OK. The paper's algorithm is a heuristic - the global optimum of this network is
+0.4198 in the later literature - so the check reproduces the paper's printed value, not a
+maximum. A match is evidence, not proof.
