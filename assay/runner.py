@@ -38,7 +38,7 @@ def run_check(check: dict, target_name: str, timeout: int, base_dir) -> dict:
                                capture_output=True)
             if b.returncode != 0:
                 raise RuntimeError(f"docker build failed: {b.stderr.decode(errors='replace')[-400:]}")
-            cmd = ["docker", "run", "--rm", target["build_tag"],
+            cmd = ["docker", "run", "--rm", "--network", "none", target["build_tag"],
                    target.get("python", "/usr/bin/python3.12"),
                    "-I", f"/input/{check['script']}", *args]
         else:
@@ -50,7 +50,7 @@ def run_check(check: dict, target_name: str, timeout: int, base_dir) -> dict:
                     if f.is_file():
                         shutil.copy2(f, dst / f.name)
                 src = dst
-            cmd = ["docker", "run", "--rm", "-v", f"{src}:/input:ro",
+            cmd = ["docker", "run", "--rm", "--network", "none", "-v", f"{src}:/input:ro",
                    target["image"], target.get("python", "/usr/bin/python3.12"),
                    "-I", f"/input/{check['script']}", *args]
         cwd = str(base)
