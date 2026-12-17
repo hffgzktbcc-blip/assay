@@ -1,5 +1,10 @@
 # Assay
 
+[![tests](https://github.com/hffgzktbcc-blip/assay/actions/workflows/tests.yml/badge.svg)](https://github.com/hffgzktbcc-blip/assay/actions/workflows/tests.yml)
+[![Safety scans](https://github.com/hffgzktbcc-blip/assay/actions/workflows/trust-scan.yml/badge.svg)](https://github.com/hffgzktbcc-blip/assay/actions/workflows/trust-scan.yml)
+[![CodeQL](https://github.com/hffgzktbcc-blip/assay/actions/workflows/codeql.yml/badge.svg)](https://github.com/hffgzktbcc-blip/assay/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/hffgzktbcc-blip/assay/badge)](https://scorecard.dev/viewer/?uri=github.com/hffgzktbcc-blip/assay)
+
 Assay is a science receipt tool. A paper, thesis, or hypothesis goes in. Its numbers are
 checked against real data. An honest, rerunnable receipt comes out — one a scientist can
 rerun and use.
@@ -10,6 +15,59 @@ import emulator internals, and it runs on ordinary tools.
 **The honest-receipt principle.** A receipt records what was checked, what was not, what
 was assumed, and what could change the answer. It keeps failures and near misses visible.
 It never calls itself "proof". It is evidence a reader can rerun, not proof of anything.
+
+## Is this safe to run? Check it yourself
+
+Assay is plain Python you can read. It has no install step, no package to download from PyPI, and nothing that runs when you clone it. This section says what each command touches and how to rerun the scans yourself.
+
+### What it touches
+
+| When you run | What it does on your machine |
+|---|---|
+| `python3 -m unittest discover -s tests` | Runs the tests. Standard library plus `numpy`; no network. |
+| `python3 -m assay.cli list` | Reads recorded files and prints them. Runs nothing. |
+| `python3 -m assay.cli run --check <id> --targets <file>` | Runs that check's script with `python3 -I` on each target you list. A Docker target builds a small local image from the check's own files and runs it; an `ounce-core` target runs the script inside the emulator. |
+| `fetch_*.py` in a check or example | The only scripts that use the network. Each downloads one named public file (Zenodo, NASA LAMBDA, GitHub, a university page) and refuses it unless its sha256 matches the pinned value, or checks out a pinned git commit. |
+| `rerun.py` in an example | Runs that example's `check.py` and compares the output with the recorded receipt. |
+
+Results are written inside the repository. The only other places touched are the ones your targets file names: a Docker target with `mount_dir`, or an `ounce-core` target's root folder, gets a copy of the check's files.
+
+### What is checked automatically
+
+| Check | Looks for | When |
+|---|---|---|
+| Unit tests and the s42496 control | Comparisons that pass good rows and fail changed ones | Every push and pull request |
+| gitleaks, full history | Passwords, keys and tokens committed by mistake | Every push, pull request and weekly |
+| ClamAV | Known malware signatures in every file | Every push, pull request and weekly |
+| pip-audit | Known vulnerabilities in the Python package the tests install | Every push, pull request and weekly |
+| CodeQL | Unsafe patterns in the Python code | Every push, pull request and weekly |
+| OpenSSF Scorecard | Repository practices such as pinned actions and branch protection | Every push to main and weekly |
+
+A green badge means these tools found nothing on the last commit they checked. It does not mean a receipt's verdict is right; each receipt says what was and was not checked.
+
+### Run the same checks yourself
+
+```bash
+git clone https://github.com/hffgzktbcc-blip/assay && cd assay
+gitleaks git -v .                              # secrets in the whole history
+freshclam && clamscan -r --infected .          # known malware signatures
+pip install pip-audit && pip-audit -r <(echo numpy==2.0.2)
+grep -rln "urllib\|urlopen\|socket" --include=*.py .   # every file that can use the network
+```
+
+### Run it with no network
+
+```bash
+# Step 1, with the network: put numpy in a folder inside the repository.
+docker run --rm -v "$PWD":/src -w /src python:3.12-slim \
+  pip install --quiet --target /src/.docker-pip numpy==2.0.2
+# Step 2, with networking switched off and the repository read-only: run the tests.
+docker run --rm --network none -v "$PWD":/src:ro -w /src \
+  -e PYTHONPATH=/src/.docker-pip -e PYTHONDONTWRITEBYTECODE=1 -e HOME=/tmp/assay-tester \
+  python:3.12-slim python3 -m unittest discover -s tests
+```
+
+The tests pass with no network; a few that need downloaded data skip themselves. `HOME` is set because one test checks that no file mentions your home folder's name, which is `root` inside the container.
 
 ## Run the first example
 
