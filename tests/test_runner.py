@@ -124,8 +124,8 @@ class TestRunnerDocker(unittest.TestCase):
             with patch("assay.runner.subprocess.run", side_effect=fake):
                 run_check(check, "native", 30, base)
             cmd = seen["cmd"]
-            self.assertEqual(cmd[:6], ["docker", "run", "--rm", "-v",
-                                       f"{base / 'check'}:/input:ro", "img:1"])
+            self.assertEqual(cmd[:8], ["docker", "run", "--rm", "--network", "none",
+                                       "-v", f"{base / 'check'}:/input:ro", "img:1"])
             self.assertIn("/input/s.py", cmd)
             self.assertEqual(cmd[-1], "fit.csv")
 
@@ -154,8 +154,8 @@ class TestRunnerDockerBuild(unittest.TestCase):
             with patch("assay.runner.subprocess.run", side_effect=fake):
                 run_check(check, "native", 30, base)
             self.assertEqual(calls[0][:2], ["docker", "build"])
-            self.assertEqual(calls[1][:3], ["docker", "run", "--rm"])
-            self.assertEqual(calls[1][3], "tag:1")
+            self.assertEqual(calls[1][:5], ["docker", "run", "--rm", "--network", "none"])
+            self.assertEqual(calls[1][5], "tag:1")
             self.assertIn("/input/s.py", calls[1])
 
 
