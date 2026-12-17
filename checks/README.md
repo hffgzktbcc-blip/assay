@@ -30,14 +30,15 @@ ounce-artifacts (`papers/2202.03401/2026-12-12/machine-check/`), not here.
 
 ## Last run
 
-14 Dec 2026, ounce-core Tier-4 (an ounce-core 1.0.1 build), run with this runner: both exited 0.
+Runs with this runner: 14 Dec 2026 (ounce-core Tier-4, an ounce-core 1.0.1 build) for `numpy-linalg` and `scipy-opt`; 17 Dec 2026 (ounce-core Tier-3, an ounce-core 1.1.1 build) for `2202.03401-fit`. All targets exited 0.
 
 | check | stdout SHA-256 on ounce-core | Docker arm64 |
 |---|---|---|
 | `numpy-linalg` | `0c3dcb4a658020ce158ec28f4454bf3cea798e2f0df1d3c396bd82a16a94725b` | same hash in the 12 Dec receipt; not rerun on 14 Dec |
 | `scipy-opt` | `6a52707fad53bef96e139932fde8611c8113a0812dff909ef9d0ce109de950b2` | same hash in the 12 Dec receipt; not rerun on 14 Dec |
+| `2202.03401-fit` | `083340871a22beabac47b7d75a49c7566161ca6b1daeb27cfc0b076d4d668898` | same hash, same bytes, 17 Dec 2026 |
 
-`2202.03401-fit` has no run recorded with this runner yet. On a host numpy 2.0.2 / scipy 1.13.1, `fit_guest.py` runs and prints a result that differs in the last digits from the 12 Dec native receipt, which is why the comparison is always between targets built from the same rootfs.
+The 17 Dec `2202.03401-fit` run: both targets exited 0 with byte-identical stdout. Under Tier-3 the guest ran 6,455,602,086 instructions and made 22,829 syscalls in 340.5 s; the native Docker arm64 target ran the same script in 2.7 s. The hash matches the 12 Dec machine-check receipt recorded in ounce-artifacts. Tier-4 was not rerun: the 1.1.1 binary at hand was built without the Tier-4 feature. The Docker base image was a newer `ubuntu:24.04` than the 12 Dec pin; the guest environment itself comes from the COPY'd rootfs (numpy 1.26.4, scipy 1.11.4), so the recorded hashes do not depend on the base layer. On a host numpy 2.0.2 / scipy 1.13.1, `fit_guest.py` runs and prints a result that differs in the last digits from the 12 Dec native receipt, which is why the comparison is always between targets built from the same rootfs.
 
 Another rootfs or package version can print different bytes. A match is evidence, not proof.
 
