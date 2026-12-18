@@ -1,14 +1,15 @@
 # Claims under check: How long can you trust a Starlink TLE?
 
-> **Negative-control status.** The v1 pre-registered control did NOT flip and stays FAIL on
-> record: multiplying one satellite's `dr_hifi_km` values by 10 in cell 550/v1.x moved k only
-> from 0.995 to 1.008, inside the paper's printed CI [0.95, 1.04]. Controls NC-2/PC-1 were
-> pre-registered in revision v3 below, before the validating run, with flips forced by OLS
-> identities (see the design note). Observed: NC-2 moved k 0.994602 -> 1.994602 (bootstrap CI
-> [0.950366, 1.037198] -> [1.950366, 2.037198]), flipping the two-sided C2 verdict PASS -> FAIL;
-> PC-1 (every error x10) left k and its CI exactly unchanged, verdict PASS. Controls 2 and 3
-> remain post hoc. The PASS count in `check-output.txt` (PASS 11, FAIL 1 - control 1 kept on
-> record - could_not_check 1 / 13) is now backed by a pre-registered control that flips.
+> **Negative-control status.** `control 1` (the sole pre-data pre-registered negative control
+> from v1) did NOT flip and remains FAIL on record: multiplying one satellite's `dr_hifi_km`
+> values by 10 in cell 550/v1.x moved k only from 0.995 to 1.008, inside the paper's printed CI
+> [0.95, 1.04]. Controls NC-2/PC-1 were added in revision v3 (2026-12-15) *after* v1/v2 base
+> outputs had been observed (before the v3 validating control rerun), using OLS shift identities
+> (`y + c`, `y + x`) rather than parameters fitted to the data. Observed: NC-2 moved k
+> 0.994602 -> 1.994602 (bootstrap CI [0.950366, 1.037198] -> [1.950366, 2.037198]), flipping
+> the two-sided C2 verdict PASS -> FAIL; PC-1 (every error x10) left k and its CI unchanged,
+> verdict PASS. Controls 2 and 3 remain post hoc. Because NC-2/PC-1 were added post-data, this
+> check has no pre-data pre-registered negative control that flipped; see [RECEIPT.md](RECEIPT.md).
 
 Paper: D. Jankovic, "How long can you trust a Starlink TLE? An empirical comparison of
 SGP4 and high-fidelity propagation against operator-updated truth across a
@@ -34,9 +35,9 @@ estimators within the pre-registered tolerances.
 `revision`: v2 (2026-12-13, after review 1) added C8b and the pooled-baseline 1e-9 comparison,
 relabelled C7b's source, split C8, and corrected C1 wording. No pass criterion was loosened; the
 baseline check passes under the same pooling definition used in v1. C8b was added after review 1
-and is not pre-registered in the v1 sense - it is recorded as a discrepancy. v3 (2026-12-15)
-pre-registers controls NC-2/PC-1 below, before the validating run; no pass criterion changed,
-and control 1 stays FAIL on record.
+and is not pre-registered in the v1 sense - it is recorded as a discrepancy. v3 (2026-12-15) adds
+post-data OLS algebraic controls NC-2/PC-1 below before the validating control rerun; no pass
+criterion changed, and v1 pre-data control 1 stays FAIL on record.
 
 ## Claims
 
@@ -59,8 +60,8 @@ NOT flip (k 0.995 -> 1.008) and is recorded as FAIL. Controls 2 (wrong column) a
 slope +1) were added after that result, are labelled post hoc, and are not a pass basis for the
 pre-registered control.
 
-Pre-registered controls NC-2/PC-1 (revision v3, written before the validating run; control 1
-above stays FAIL on record). Cell: 550/v1.x hi-fid. Paper values from
+Post-data algebraic controls NC-2/PC-1 (revision v3, added after v1/v2 base results were inspected
+and before the validating control rerun; v1 control 1 above stays FAIL on record). Cell: 550/v1.x hi-fid. Paper values from
 `paper-tables/table5_powerlaw.csv`: k 0.99, printed CI [0.95, 1.04]; the C2 rule widens that CI
 by half the last printed digit of the point value (0.005), giving [0.945, 1.045], width 0.10.
 The verdict under test is the full two-sided C2 verdict for this cell: our k inside the widened
@@ -91,8 +92,8 @@ NC-2/PC-1 apply to every pair with an exactly known effect. Controls 2 and 3 rem
 Outcome of the v3 validating run (`check.py --control`, and the control section of the full
 run; identical numbers): base k 0.994602, CI [0.950366, 1.037198], C2 PASS. PC-1: k 0.994602,
 CI unchanged, C2 PASS (recorded PASS). NC-2: k 1.994602, CI [1.950366, 2.037198], C2 FAIL
-(recorded PASS, i.e. the control flipped as registered). The pre-registered v3 control flips;
-the v1 control 1 remains FAIL on record.
+(recorded PASS, i.e. the control flipped by algebraic identity). The v3 post-data control
+flips; the original v1 pre-data control 1 did not flip and remains FAIL on record.
 
 ## Method deviations to record
 

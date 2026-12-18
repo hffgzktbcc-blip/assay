@@ -56,12 +56,14 @@ python3 checks/paper-2605.19850/check.py          # needs numpy, pandas, scipy, 
 The released data (13 MB) is **not** in this repository; `data/` is git-ignored. The script prints
 the SHA-256 of every input it reads. `check-output.txt` records the full run including the v3
 PC-1/NC-2 controls: PASS 11, FAIL 1, could not check 1 of 13. The one FAIL is control 1, the v1
-pre-registered negative control, which did not flip; it is kept on record, not hidden. Controls
-NC-2/PC-1 were pre-registered in CLAIMS.md revision v3 before the validating run: NC-2 flipped
-the C2 verdict PASS -> FAIL and PC-1 stayed PASS, so the PASS 11 count is now backed by a
-pre-registered control that flips. Controls 2 and 3 remain post hoc. The GMAT sweep itself is
-not rerun, so this tests the paper's statistics on its released output, not its orbit
-propagation. A match is evidence, not proof.
+pre-data pre-registered negative control, which did not flip; it is kept on record, not hidden.
+NC-2/PC-1 were added in CLAIMS.md revision v3 after the v1/v2 base outputs were inspected (before
+the v3 control rerun), using OLS shift identities so NC-2 flips C2 PASS -> FAIL by identity and
+PC-1 stays PASS; no pre-data pre-registered negative control flipped, and controls 2 and 3
+remain post hoc. Note also that C8b (paper prose pooled CdA figures) is recorded as a discrepancy
+not recovered from the release (`check-output.txt`). The GMAT sweep itself is not rerun, so this
+tests the paper's statistics on its released output, not its orbit propagation. A match is
+evidence, not proof.
 
 **CI:** NOT run in CI - it needs the downloaded Zenodo bundle, which is not stored in this
 repository; run the two commands above locally.
