@@ -51,7 +51,7 @@ A green badge means these tools found nothing on the last commit they checked. I
 git clone https://github.com/hffgzktbcc-blip/assay && cd assay
 gitleaks git -v .                              # secrets in the whole history
 freshclam && clamscan -r --infected .          # known malware signatures
-pip install pip-audit && pip-audit -r <(echo numpy==2.0.2)
+pip install pip-audit && pip-audit -r <(echo numpy==2.5.5)
 grep -rln "urllib\|urlopen\|socket" --include=*.py .   # every file that can use the network
 ```
 
@@ -60,7 +60,7 @@ grep -rln "urllib\|urlopen\|socket" --include=*.py .   # every file that can use
 ```bash
 # Step 1, with the network: put numpy in a folder inside the repository.
 docker run --rm -v "$PWD":/src -w /src python:3.12-slim \
-  pip install --quiet --target /src/.docker-pip numpy==2.0.2
+  pip install --quiet --target /src/.docker-pip numpy==2.5.5
 # Step 2, with networking switched off and the repository read-only: run the tests.
 docker run --rm --network none -v "$PWD":/src:ro -w /src \
   -e PYTHONPATH=/src/.docker-pip -e PYTHONDONTWRITEBYTECODE=1 -e HOME=/tmp/assay-tester \
