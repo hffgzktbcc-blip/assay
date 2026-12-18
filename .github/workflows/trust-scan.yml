@@ -93,5 +93,5 @@ jobs:
           set -euo pipefail
           python3 -m pip install --quiet pip-audit==2.10.1
           # Keep this list in step with the "Install test dependencies" step in tests.yml.
-          echo "numpy==2.0.2" > "$RUNNER_TEMP/requirements.txt"
+          echo "numpy==2.5.5" > "$RUNNER_TEMP/requirements.txt"
           pip-audit --strict --requirement "$RUNNER_TEMP/requirements.txt"
