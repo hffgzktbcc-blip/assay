@@ -21,7 +21,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 CHECK = HERE / 'check.py'
 EXPECTED = HERE / 'expected-out.txt'
-CHECK_SHA = '9241a7e19c2b45b4c04f88f3bf829447ca057ac0f938ca968dd922c75caab039'
+CHECK_SHA = '08364df127e4c0a1f1ab3da400a970669144eaa4b4648a11b86d41de7effbf0c'
 EXPECTED_SHA = '479d9a21f5438a6f83140f7a9cce10c2bddf016787cf4f05f579c0d446d88765'
 
 REL_TOL = 1e-9

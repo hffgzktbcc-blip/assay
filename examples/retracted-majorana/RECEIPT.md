@@ -29,7 +29,7 @@ python3 rerun.py          # run and compare with expected-out.txt
 python3 rerun.py --control  # the negative control must flip
 ```
 
-Pins: `check.py` SHA-256 `9241a7e19c2b45b4c04f88f3bf829447ca057ac0f938ca968dd922c75caab039`,
+Pins: `check.py` SHA-256 `08364df127e4c0a1f1ab3da400a970669144eaa4b4648a11b86d41de7effbf0c`,
 `expected-out.txt` SHA-256 `479d9a21f5438a6f83140f7a9cce10c2bddf016787cf4f05f579c0d446d88765`.
 Environment of the recorded run: Python 3.9.6, numpy 2.0.2, macOS arm64. Another numpy or
 platform may move the last printed digit; `rerun.py` compares numbers with tolerance 1e-9.
