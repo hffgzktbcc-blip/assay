@@ -7,7 +7,8 @@ Rules and unit evidence: `CLAIMS.md`.
 ## Verdict
 
 **The printed 2e^2/h plateau is not reproduced by the authors' own recalibration.** Under the
-pre-registered rule (plateau mean within 2 % of one quantum, 1.0 = 2e^2/h):
+rule fixed before the recorded run, after inspecting the data's units and shape (plateau mean
+within 2 % of one quantum, 1.0 = 2e^2/h):
 
 | Method (all from the authors' code) | Plateau gates | P (2e^2/h) | Verdict |
 | --- | --- | --- | --- |
