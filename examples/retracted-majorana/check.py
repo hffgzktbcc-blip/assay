@@ -12,7 +12,8 @@ conductance two ways, both taken from the authors' own code (recalibrate_data.py
   recalibrated method G = |(X,Y)|/v_ex*12906, lock-in->dc mapping, Rs   (the 2021 recalibration)
 
 Unit: the processed column is dI/dV in units of 2e^2/h, so 1.0 = 2e^2/h (one quantum).
-See CLAIMS.md for the evidence and the pre-registered rule.
+See CLAIMS.md for the evidence and the rule fixed before the recorded run, after
+inspecting the data's units and shape.
 
 NumPy only (plus the standard library). Every pinned input is verified by SHA-256 first.
 
@@ -226,7 +227,8 @@ def g_recalibrated(X, Y, v_ex, p_mean):
 
 
 def plateau(g0, gates, threshold=PLATEAU_THRESHOLD, window=GATE_WINDOW):
-    """The pre-registered rule: mean of G0 over gates with G0 >= threshold, inside the window."""
+    """The rule fixed before the recorded run, after inspecting the data's units and shape:
+    mean of G0 over gates with G0 >= threshold, inside the window."""
     inside = (gates >= window[0] - 1e-9) & (gates <= window[1] + 1e-9)
     trace = g0[inside]
     top = trace >= threshold
