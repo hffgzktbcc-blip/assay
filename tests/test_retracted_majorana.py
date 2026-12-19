@@ -112,5 +112,24 @@ class TestCheck(unittest.TestCase):
                          hashlib.sha256(expected.encode()).hexdigest())
 
 
+class TestGate(unittest.TestCase):
+    """The CI comparison (rerun.py --compare) must fail on bad calibration data, and say why."""
+
+    def test_gate_fails_on_a_wrong_series_resistance(self):
+        expected = (EXAMPLE / 'expected-out.txt').read_text()
+        bad = expected.replace('Rs_orig=17800 ohm', 'Rs_orig=9999 ohm')
+        self.assertNotEqual(bad, expected, 'the recorded output no longer prints Rs_orig=17800')
+        line = next(n for n, text in enumerate(expected.splitlines(), 1) if 'Rs_orig=' in text)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'bad-out.txt'
+            out.write_text(bad)
+            run = subprocess.run(
+                [sys.executable, str(EXAMPLE / 'rerun.py'), '--compare', str(out)],
+                capture_output=True, text=True)
+        self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+        self.assertIn('MISMATCH: line %d number 17800 -> 9999 beyond tolerance' % line,
+                      run.stdout)
+
+
 if __name__ == '__main__':
     unittest.main()

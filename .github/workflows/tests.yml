@@ -27,3 +27,11 @@ jobs:
         run: python3 -I examples/s42496/check.py > /tmp/s42496-out.txt
       - name: Compare the verdicts against the recorded receipt
         run: python3 examples/s42496/rerun.py --verdicts /tmp/s42496-out.txt
+      - name: Fetch the retracted-Majorana data (pinned SHA-256)
+        run: python3 examples/retracted-majorana/fetch_data.py
+      - name: "Control: the Majorana rule must pass the original calibration and fail the half signal"
+        run: python3 examples/retracted-majorana/rerun.py --control
+      - name: Run the retracted-Majorana check
+        run: python3 -I examples/retracted-majorana/check.py > /tmp/majorana-out.txt
+      - name: Compare the Majorana output against the recorded receipt
+        run: python3 examples/retracted-majorana/rerun.py --compare /tmp/majorana-out.txt
