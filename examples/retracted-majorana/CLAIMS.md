@@ -55,6 +55,16 @@ linecuts with G0 > 0.95 in red, i.e. it is their own plateau mark.
   the lock-in-to-dc mapping `g_num = a g_loc^2 + b g_loc` refitted from their four datasets,
   `Rs = 17152 ohm`) tested against the exact same unchanged rule.
 
+## How the CI gate works
+
+`.github/workflows/tests.yml` runs this example on every push and pull request:
+
+1. `fetch_data.py` downloads the pinned archive and refuses it unless its size, SHA-256 and MD5 match, then extracts only the files read here, each checked against its own SHA-256.
+2. `rerun.py --control` runs `check.py --control`: the rule must PASS the original calibration and FAIL the half signal (`FLIP OK`). If it stops flipping, the job fails, because a rule that cannot reject a wrong signal cannot check the claim.
+3. `check.py` writes its full output, and `rerun.py --compare` compares it with `expected-out.txt`: non-numeric text must match exactly and numbers must agree to relative 1e-9 (absolute 1e-12 at zero), the same rule as `examples/s42496`.
+
+The gate fails (nonzero exit, red job) when the pinned archive or an extracted file changes (fetch refuses it), when `check.py` changes without refreshing the receipt's pin, when the control stops flipping, or when any line or number drifts beyond that tolerance. Text is strict on purpose: a changed verdict word, a changed calibration value or a renamed line fails it, while last-digit float noise inside the tolerance passes as `SAME VERDICT`. `tests/test_retracted_majorana.py` also feeds the comparison a receipt with a wrong `Rs_orig` and requires it to fail, naming the line and the number.
+
 ## Assumptions the paper does not print
 
 - The IV-converter gain A = 9.969e6 V/A and the 10M-setting uncertainty data are the authors'
