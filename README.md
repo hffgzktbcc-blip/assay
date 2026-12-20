@@ -26,7 +26,7 @@ python3 examples/s42496/rerun.py --compare examples/s42496/expected-out.txt
 python3 examples/s42496/rerun.py --verdicts examples/s42496/expected-out.txt  # gate: words exact, numbers bounded (see below)
 python3 examples/s42496/rerun.py --control  # known-good row and float tail must pass; 50% change and changed text must fail
 
-python3 -m unittest discover -s tests       # tests, standard library only
+python3 -m unittest discover -s tests       # tests; numpy-dependent tests skip if numpy is missing (CI installs numpy 2.0.2)
 ```
 
 ### How the comparison works
