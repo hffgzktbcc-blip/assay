@@ -88,6 +88,57 @@ class TestFitPassControl(unittest.TestCase):
         got = fields(self.run_fit(changed))
         self.assertNotEqual(got["input_sha256"], self.fetch.SHA256)
 
+    def test_control_flips_on_known_wrong_input(self):
+        """Must-fail control: the receipt comparison must reject a known-wrong input."""
+        import contextlib
+        import io
+        spec = importlib.util.spec_from_file_location("fit_control", CHECK_DIR / "control.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.PINNED = self.csv
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = mod.run_control()
+        out = buf.getvalue()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("positive control (pinned vs pinned): MATCH", out)
+        self.assertIn("must-fail control (pinned vs known-wrong input): NO MATCH", out)
+        self.assertIn("CONTROL: FLIP OK", out)
+
+    def test_control_fails_when_only_the_fingerprint_changes(self):
+        """A changed input file with identical fit numbers must NOT flip the control.
+
+        The comparison leaves out the input_sha256 line, so only a moved
+        fitted value counts. Here the header text changes (so the file hash
+        differs) while every data row is identical: the control must report
+        FLIP FAILED and exit 1.
+        """
+        import contextlib
+        import io
+        lines = self.csv.read_text().splitlines()
+        self.assertEqual(len(lines), 865)  # header + 864 rows
+        lines[0] = lines[0] + " - header text changed, data rows identical"
+        fp_csv = Path(self.tmp.name) / "fit_window_fingerprint_only.csv"
+        fp_csv.write_text("\n".join(lines) + "\n")
+        pinned_got = fields(self.run_fit(self.csv))
+        fp_got = fields(self.run_fit(fp_csv))
+        self.assertNotEqual(fp_got["input_sha256"], self.fetch.SHA256)
+        for key in ("t0_btjd", "t0_err", "depth", "t14", "tau", "base", "slope", "rms", "chi2"):
+            self.assertEqual(fp_got[key], pinned_got[key], key)
+
+        spec = importlib.util.spec_from_file_location("fit_control", CHECK_DIR / "control.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.PINNED = self.csv
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = mod.run_control(wrong_csv=fp_csv)
+        out = buf.getvalue()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("positive control (pinned vs pinned): MATCH", out)
+        self.assertIn("must-fail control (pinned vs known-wrong input): MATCH", out)
+        self.assertIn("CONTROL: FLIP FAILED", out)
+
 
 if __name__ == "__main__":
     unittest.main()
