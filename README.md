@@ -72,7 +72,9 @@ The tests pass with no network; a few that need downloaded data skip themselves.
 ## Run the first example
 
 `examples/s42496/` is a real receipt for Table 2 of De Leo & Pontani (2022),
-doi 10.1007/s42496-022-00122-9, copied from ounce-core.
+doi 10.1007/s42496-022-00122-9, copied from ounce-core (`docs/paper-receipts/s42496/` at the time;
+in `ounce-core`, `docs/paper-receipts/` has since moved under `docs/science/`, to
+`docs/science/paper-receipts/`).
 
 It is a **legacy** example. It predates the owner's three rulings — real data required,
 receipts are versioned, and "could not check" as the default verdict. So it shows the
