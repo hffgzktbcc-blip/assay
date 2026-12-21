@@ -19,6 +19,15 @@ jobs:
           python-version: "3.12"
       - name: Install test dependencies
         run: python3 -m pip install numpy==2.5.5 scipy==1.18.1
+      # Fetch the small pinned data files first: with them in place the
+      # unit tests run the FIRAS, karate and penguin checks instead of
+      # skipping them for want of data.
+      - name: Fetch the FIRAS spectrum (pinned SHA-256)
+        run: python3 checks/paper-firas-1996/fetch_data.py
+      - name: Fetch the karate club network (pinned SHA-256)
+        run: python3 checks/paper-karate-2006/fetch_data.py
+      - name: Fetch the Palmer penguins data (pinned SHA-256)
+        run: cd examples/palmer-penguin-sdi && python3 fetch_data.py
       - name: Unit tests
         run: python3 -m unittest discover -s tests
       - name: "Control: the comparison must pass known-good rows and fail changed ones"
@@ -35,3 +44,18 @@ jobs:
         run: python3 -I examples/retracted-majorana/check.py > /tmp/majorana-out.txt
       - name: Compare the Majorana output against the recorded receipt
         run: python3 examples/retracted-majorana/rerun.py --compare /tmp/majorana-out.txt
+      # The data above was fetched before the unit tests; this block runs
+      # each check's own control (it must flip) and the check itself
+      # (exit 0 only when the pre-registered rule passes).
+      - name: "Control: the FIRAS fit must keep T under a scaled intensity and move it under a scaled frequency"
+        run: python3 checks/paper-firas-1996/check.py --control
+      - name: Run the FIRAS check
+        run: python3 checks/paper-firas-1996/check.py
+      - name: "Control: relabeling must keep Q and the shuffled null must leave the window"
+        run: python3 checks/paper-karate-2006/check.py --control
+      - name: Run the karate modularity check
+        run: python3 checks/paper-karate-2006/check.py
+      - name: "Control: the penguin rule must pass the primary reading and fail the label swap"
+        run: python3 examples/palmer-penguin-sdi/rerun.py --control
+      - name: Run the penguin SDI check and compare with the recorded receipt
+        run: python3 examples/palmer-penguin-sdi/rerun.py

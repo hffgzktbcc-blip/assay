@@ -21,14 +21,14 @@ always agrees is not mistaken for evidence. Audit, 21 Dec 2026:
 | check | must-fail control | status |
 |---|---|---|
 | `2202.03401-fit` | `control.py`: a known-wrong input (row 1 flux x 1.01) must make `compare` say NO MATCH; pinned vs pinned must say MATCH; the `input_sha256` fingerprint line is left out of the comparison so only a moved fitted number flips it | added 21 Dec 2026; `tests/test_pass_control.py` runs it in CI (numpy + scipy pinned) |
-| `numpy-linalg` | none yet | missing |
-| `scipy-opt` | none yet | missing |
+| `numpy-linalg` | `control.py`: shipped vs shipped must say MATCH; a changed seed (12345 -> 12346) must make `compare` say NO MATCH | added 21 Dec 2026 (#39); `tests/test_numpy_linalg_control.py` runs it |
+| `scipy-opt` | `control.py`: shipped vs shipped must say MATCH; a changed Rosenbrock coefficient (10 -> 10.1) must make `compare` say NO MATCH | added 21 Dec 2026 (#40); `tests/test_scipy_opt_control.py` runs it |
 | `paper-2605.19850` | NC-2 (every error x dt/1h) flips C2 PASS -> FAIL; PC-1 (every error x10) stays PASS; both pre-registered in CLAIMS.md v3. Control 1 (v1) did not flip and stays FAIL on record; controls 2+3 are post hoc | present (one pre-registered control failed to flip and stays visible) |
 | `paper-2610.19328` | `check.py`: +0.01 d on one HAT-P-18 b timing flips the C2 row to FAIL | present |
-| `paper-firas-1996` | `check.py --control`: NC-1 frequency x1.10 moves T outside the window -> FAIL as required; PC-1 intensity x10 leaves T unchanged -> PASS; prints `CONTROL: FLIP OK` | present |
-| `paper-karate-2006` | `check.py --control`: NC-1 degree-preserving shuffle leaves the Q window -> FAIL as required; PC-1 relabel leaves Q unchanged -> PASS; prints `CONTROL: FLIP OK` | present |
+| `paper-firas-1996` | `check.py --control`: NC-1 frequency x1.10 moves T outside the window -> FAIL as required; PC-1 intensity x10 leaves T unchanged -> PASS; prints `CONTROL: FLIP OK` | present, runs in CI |
+| `paper-karate-2006` | `check.py --control`: NC-1 degree-preserving shuffle leaves the Q window -> FAIL as required; PC-1 relabel leaves Q unchanged -> PASS; prints `CONTROL: FLIP OK` | present, runs in CI |
 | `examples/s42496` (and `s42496-v2` by reference) | `rerun.py --control`: 50% numeric change and changed text -> MISMATCH; known-good row -> MATCH | present, run in CI |
-| `examples/palmer-penguin-sdi` | `check.py --control`: MALE/FEMALE labels swapped fails the rule -> FLIP OK | present |
+| `examples/palmer-penguin-sdi` | `check.py --control`: MALE/FEMALE labels swapped fails the rule -> FLIP OK | present, runs in CI |
 | `examples/pasqal-rydberg` | `check.py` and `check_6atom.py`: `control_far` (r = 15.0 um) has verdict=FAIL in the recorded output | present |
 | `examples/retracted-majorana` | `check.py --control`: X and Y x0.5 fails the rule -> FLIP OK; `tests/test_retracted_majorana.py` feeds a wrong Rs_orig receipt that must fail | present, run in CI |
 
@@ -143,8 +143,8 @@ scaling every intensity leaves T unchanged (PC-1 PASS), scaling every frequency 
 T to 2.997509 K (NC-1 FAIL, as required), so `--control` prints FLIP OK. It does not test the
 paper's mu/y limits, the dipole or the raw interferograms. A match is evidence, not proof.
 
-**CI:** NOT run in CI - it needs the downloaded LAMBDA spectrum file, which is not stored in this
-repository; run the two commands above locally.
+**CI:** runs in CI (`.github/workflows/tests.yml`): `fetch_data.py` downloads the pinned file, then
+`check.py --control` must flip and `check.py` must exit 0 (its pre-registered rule).
 
 ## `paper-karate-2006` (a paper check, not a runner check)
 
@@ -168,5 +168,5 @@ prints FLIP OK. The paper's algorithm is a heuristic - the global optimum of thi
 0.4198 in the later literature - so the check reproduces the paper's printed value, not a
 maximum. A match is evidence, not proof.
 
-**CI:** NOT run in CI - it needs the downloaded karate.zip, which is not stored in this
-repository; run the two commands above locally.
+**CI:** runs in CI (`.github/workflows/tests.yml`): `fetch_data.py` downloads the pinned zip, then
+`check.py --control` must flip and `check.py` must exit 0 (its pre-registered rule).

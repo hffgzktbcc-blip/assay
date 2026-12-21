@@ -81,3 +81,16 @@ C1 PASS (Q = 49/117 = 0.418803 against 0.419), PC-1 PASS (delta 0), NC-1 FAIL as
 (Q = 0.289201), so `--control` prints FLIP OK. The final division has four communities of
 sizes 5, 6, 11 and 12. The check uses the standard library only, so the same output is
 expected on any platform (the test compares numbers with a 1e-9 relative tolerance).
+
+## Note, 21 Dec 2026: the NC-1 number depended on the Python version
+
+The recorded run above (Python 3.9.6) prints NC-1 `Q = 0.289201`. The first CI run of
+this check (Python 3.12) printed `Q = 0.300049` for the same script and data. Cause:
+from 3.12, the built-in `sum()` uses compensated summation for floats; the last digits
+tipped the vertex-moving step into a different grouping on the shuffled network. The
+paper's `Q = 49/117 = 0.418803` did not move, and NC-1 still failed the rule on every
+version tried. `check.py` now adds in plain order (`plain_sum`) wherever decimals are
+summed: `Q = 0.289201` on Python 3.9, 3.10, 3.11, 3.12, 3.13 and 3.14, full output
+identical on all six and equal to `expected-out.txt`. No rule, tolerance or expected
+output was changed. `check.py`'s SHA-256 is not recorded anywhere, so none needed
+updating.
