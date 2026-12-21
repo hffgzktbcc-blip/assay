@@ -42,6 +42,22 @@ SWAPS_PER_EDGE = 10
 PERM_A, PERM_B = 7, 3   # PC-1 relabel: vertex i -> (7*i + 3) mod n
 
 
+def plain_sum(values):
+    """Sequential addition, the sum() result on Python 3.11 and earlier.
+
+    Python 3.12 switched the built-in sum() to compensated (Neumaier)
+    summation for floats. That changes the last digits, and on the shuffled
+    network of NC-1 it tipped the vertex-moving step into a different
+    grouping: Q = 0.289201 on 3.9-3.11, 0.300049 on 3.12+. Adding in order
+    keeps the control's number the same on every version (CLAIMS.md,
+    21 Dec 2026 note).
+    """
+    total = 0
+    for value in values:
+        total = total + value
+    return total
+
+
 def sha256_file(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -110,7 +126,7 @@ def jacobi(A, sweeps=100):
     a = [row[:] for row in A]
     v = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
     for _ in range(sweeps):
-        off = sum(a[i][j] ** 2 for i in range(n) for j in range(n) if i != j)
+        off = plain_sum(a[i][j] ** 2 for i in range(n) for j in range(n) if i != j)
         if off < 1e-28:
             break
         for p in range(n - 1):
@@ -160,7 +176,7 @@ def leading_eigenvector(B):
 def q_of(B, s):
     """s^T B s (the paper's Q without the 1/4m factor)."""
     n = len(s)
-    return sum(s[i] * B[i][j] * s[j] for i in range(n) for j in range(n))
+    return plain_sum(s[i] * B[i][j] * s[j] for i in range(n) for j in range(n))
 
 
 def refine(B, s, max_pass=100):
@@ -174,7 +190,7 @@ def refine(B, s, max_pass=100):
     best_s = s[:]
     best_q = q_of(B, s)
     for _ in range(max_pass):
-        g = [sum(B[i][j] * s[j] for j in range(n)) for i in range(n)]
+        g = [plain_sum(B[i][j] * s[j] for j in range(n)) for i in range(n)]
         moved = [False] * n
         cur = best_q
         local_best, local_best_s = cur, s[:]
