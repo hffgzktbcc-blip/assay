@@ -88,6 +88,23 @@ class TestFitPassControl(unittest.TestCase):
         got = fields(self.run_fit(changed))
         self.assertNotEqual(got["input_sha256"], self.fetch.SHA256)
 
+    def test_control_flips_on_known_wrong_input(self):
+        """Must-fail control: the receipt comparison must reject a known-wrong input."""
+        import contextlib
+        import io
+        spec = importlib.util.spec_from_file_location("fit_control", CHECK_DIR / "control.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.PINNED = self.csv
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = mod.run_control()
+        out = buf.getvalue()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("positive control (pinned vs pinned): MATCH", out)
+        self.assertIn("must-fail control (pinned vs known-wrong input): NO MATCH", out)
+        self.assertIn("CONTROL: FLIP OK", out)
+
 
 if __name__ == "__main__":
     unittest.main()

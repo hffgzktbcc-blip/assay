@@ -13,6 +13,25 @@ tests a number from a paper.
 ounce-core binary, arm64 rootfs or `machine-check:latest` image. To run one locally, set `binary`
 and `rootfs` in its `check.json` and run its script (see "Before you run one").
 
+## Must-fail controls
+
+Every check needs a control that is expected to fail (or to show a rule flip), so a check that
+always agrees is not mistaken for evidence. Audit, 21 Dec 2026:
+
+| check | must-fail control | status |
+|---|---|---|
+| `2202.03401-fit` | `control.py`: a known-wrong input (row 1 flux x 1.01) must make `compare` say NO MATCH; pinned vs pinned must say MATCH | added 21 Dec 2026; `tests/test_pass_control.py` runs it (needs host numpy + scipy) |
+| `numpy-linalg` | none yet | missing |
+| `scipy-opt` | none yet | missing |
+| `paper-2605.19850` | NC-2 (every error x dt/1h) flips C2 PASS -> FAIL; PC-1 (every error x10) stays PASS; both pre-registered in CLAIMS.md v3. Control 1 (v1) did not flip and stays FAIL on record; controls 2+3 are post hoc | present (one pre-registered control failed to flip and stays visible) |
+| `paper-2610.19328` | `check.py`: +0.01 d on one HAT-P-18 b timing flips the C2 row to FAIL | present |
+| `paper-firas-1996` | `check.py --control`: NC-1 frequency x1.10 moves T outside the window -> FAIL as required; PC-1 intensity x10 leaves T unchanged -> PASS; prints `CONTROL: FLIP OK` | present |
+| `paper-karate-2006` | `check.py --control`: NC-1 degree-preserving shuffle leaves the Q window -> FAIL as required; PC-1 relabel leaves Q unchanged -> PASS; prints `CONTROL: FLIP OK` | present |
+| `examples/s42496` (and `s42496-v2` by reference) | `rerun.py --control`: 50% numeric change and changed text -> MISMATCH; known-good row -> MATCH | present, run in CI |
+| `examples/palmer-penguin-sdi` | `check.py --control`: MALE/FEMALE labels swapped fails the rule -> FLIP OK | present |
+| `examples/pasqal-rydberg` | `check.py` and `check_6atom.py`: `control_far` (r = 15.0 um) has verdict=FAIL in the recorded output | present |
+| `examples/retracted-majorana` | `check.py --control`: X and Y x0.5 fails the rule -> FLIP OK; `tests/test_retracted_majorana.py` feeds a wrong Rs_orig receipt that must fail | present, run in CI |
+
 ## Before you run one
 
 `check.json` holds placeholders. Set `binary` to your ounce-core build and `rootfs` to an arm64
@@ -27,6 +46,15 @@ rootfs that has `/usr/bin/python3.12`, numpy and scipy (last run: numpy 1.26.4, 
 SHA-256 is `cfdf87241e904d4f5f021e98f95b48eff3cd5dbc56e63d039854703ea32db10d`. The runner stops with
 a clear message if the file is missing. The earlier ounce-core run archives for this check live in
 ounce-artifacts (`papers/2202.03401/2026-12-12/machine-check/`), not here.
+
+**Must-fail control:** `python3 checks/2202.03401-fit/control.py` (needs the fetched input and
+host numpy + scipy). It runs `fit_guest.py` on the pinned input and on a known-wrong copy (row 1
+flux x 1.01), writes one receipt per run, and asks `assay.cli.compare` to judge them: pinned vs
+pinned must be MATCH and pinned vs known-wrong must be NO MATCH (`CONTROL: FLIP OK`, exit 0). It
+runs the host interpreter, not the docker or ounce-core targets; the host stdout hash differs
+from the guest hash (numpy/scipy versions), so the control compares host runs with each other and
+makes no science claim. `tests/test_pass_control.py` runs this control and the pinned-input pass
+control in the test suite.
 
 ## Last run
 
