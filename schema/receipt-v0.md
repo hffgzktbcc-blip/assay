@@ -26,6 +26,8 @@ validates a receipt against this schema yet.
 
 "Not moved" means the file exists only in the old private repository, kept as a frozen backup.
 
+Note: `ounce-core`'s old `docs/paper-receipts/` path (including `docs/paper-receipts/2202.03401/`) has since moved under `docs/science/` (`docs/science/paper-receipts/`).
+
 ---
 
 A receipt is a map for investigation, not a verdict. It records what was checked, what was
