@@ -20,7 +20,7 @@ always agrees is not mistaken for evidence. Audit, 21 Dec 2026:
 
 | check | must-fail control | status |
 |---|---|---|
-| `2202.03401-fit` | `control.py`: a known-wrong input (row 1 flux x 1.01) must make `compare` say NO MATCH; pinned vs pinned must say MATCH | added 21 Dec 2026; `tests/test_pass_control.py` runs it (needs host numpy + scipy) |
+| `2202.03401-fit` | `control.py`: a known-wrong input (row 1 flux x 1.01) must make `compare` say NO MATCH; pinned vs pinned must say MATCH; the `input_sha256` fingerprint line is left out of the comparison so only a moved fitted number flips it | added 21 Dec 2026; `tests/test_pass_control.py` runs it in CI (numpy + scipy pinned) |
 | `numpy-linalg` | none yet | missing |
 | `scipy-opt` | none yet | missing |
 | `paper-2605.19850` | NC-2 (every error x dt/1h) flips C2 PASS -> FAIL; PC-1 (every error x10) stays PASS; both pre-registered in CLAIMS.md v3. Control 1 (v1) did not flip and stays FAIL on record; controls 2+3 are post hoc | present (one pre-registered control failed to flip and stays visible) |
@@ -48,13 +48,17 @@ a clear message if the file is missing. The earlier ounce-core run archives for 
 ounce-artifacts (`papers/2202.03401/2026-12-12/machine-check/`), not here.
 
 **Must-fail control:** `python3 checks/2202.03401-fit/control.py` (needs the fetched input and
-host numpy + scipy). It runs `fit_guest.py` on the pinned input and on a known-wrong copy (row 1
-flux x 1.01), writes one receipt per run, and asks `assay.cli.compare` to judge them: pinned vs
-pinned must be MATCH and pinned vs known-wrong must be NO MATCH (`CONTROL: FLIP OK`, exit 0). It
-runs the host interpreter, not the docker or ounce-core targets; the host stdout hash differs
-from the guest hash (numpy/scipy versions), so the control compares host runs with each other and
-makes no science claim. `tests/test_pass_control.py` runs this control and the pinned-input pass
-control in the test suite.
+host numpy + scipy; CI installs pinned numpy and scipy so the test runs there). It runs
+`fit_guest.py` on the pinned input and on a known-wrong copy (row 1 flux x 1.01), writes one
+receipt per run, and asks `assay.cli.compare` to judge them: pinned vs pinned must be MATCH and
+pinned vs known-wrong must be NO MATCH (`CONTROL: FLIP OK`, exit 0). The comparison leaves out
+the `input_sha256` fingerprint line, so it only flips when a fitted number moves, not merely
+because the input file changed; a fingerprint-only change must report MATCH and `CONTROL: FLIP
+FAILED`, which `tests/test_pass_control.py` tests. It runs the host interpreter, not the docker
+or ounce-core targets; the host stdout hash differs from the guest hash (numpy/scipy versions),
+so the control compares host runs with each other and makes no science claim.
+`tests/test_pass_control.py` runs this control and the pinned-input pass control in the test
+suite.
 
 ## Last run
 
