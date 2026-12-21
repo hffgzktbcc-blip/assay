@@ -36,6 +36,7 @@ python3 rerun.py --control  # the label-swap negative control must flip
 Pins: `check.py` SHA-256 `a128138db9a4016c87afedfb46adc2e9469ba36eadada7be9871aba2b4ea2cf4`,
 `expected-out.txt` SHA-256 `e6afd8f89f302cc4e32fd0d4a028d3ef67242a534688c3a1174093d786eaf6c4`.
 Environment of the recorded run: Python 3.9.6, standard library only, macOS arm64.
+CI runs `rerun.py --control` and `rerun.py` (fetch, control flip, run, compare with this receipt).
 Another platform may move the last printed digit; `rerun.py` compares numbers with
 tolerance 1e-9.
 

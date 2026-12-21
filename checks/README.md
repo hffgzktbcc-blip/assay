@@ -111,8 +111,8 @@ scaling every intensity leaves T unchanged (PC-1 PASS), scaling every frequency 
 T to 2.997509 K (NC-1 FAIL, as required), so `--control` prints FLIP OK. It does not test the
 paper's mu/y limits, the dipole or the raw interferograms. A match is evidence, not proof.
 
-**CI:** NOT run in CI - it needs the downloaded LAMBDA spectrum file, which is not stored in this
-repository; run the two commands above locally.
+**CI:** runs in CI (`.github/workflows/tests.yml`): `fetch_data.py` downloads the pinned file, then
+`check.py --control` must flip and `check.py` must exit 0 (its pre-registered rule).
 
 ## `paper-karate-2006` (a paper check, not a runner check)
 
@@ -136,5 +136,5 @@ prints FLIP OK. The paper's algorithm is a heuristic - the global optimum of thi
 0.4198 in the later literature - so the check reproduces the paper's printed value, not a
 maximum. A match is evidence, not proof.
 
-**CI:** NOT run in CI - it needs the downloaded karate.zip, which is not stored in this
-repository; run the two commands above locally.
+**CI:** runs in CI (`.github/workflows/tests.yml`): `fetch_data.py` downloads the pinned zip, then
+`check.py --control` must flip and `check.py` must exit 0 (its pre-registered rule).
