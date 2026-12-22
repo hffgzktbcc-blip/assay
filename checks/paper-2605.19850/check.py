@@ -42,10 +42,11 @@ Method choices, all recorded here:
 - Negative controls: control 1 (v1 pre-registered, one satellite x10) did NOT
   flip and stays FAIL on record. Controls 2 (wrong column) and 3 (injected
   slope) were added AFTER that result and are labelled post hoc. NC-2/PC-1 were
-  pre-registered in CLAIMS.md v3 before the validating run: PC-1 (every error
-  x10, y+1) must leave k and its CI exactly unchanged (positive control), NC-2
-  (every error x dt/1h, y+x) must move k and its CI by exactly +1 and so flip
-  the C2 verdict to FAIL (window width 0.10 < 1). Run them alone with --control.
+  added in CLAIMS.md v3 post-data as algebraic OLS sanity controls (before the
+  v3 validating control rerun): PC-1 (every error x10, y+1) must leave k and its
+  CI exactly unchanged (positive control), NC-2 (every error x dt/1h, y+x) must
+  move k and its CI by exactly +1 and so flip the C2 verdict to FAIL (window
+  width 0.10 < 1). Run them alone with --control.
 - No tolerance was tuned after seeing a result; no row was dropped.
 """
 
@@ -175,7 +176,7 @@ def control_row(t5):
 
 
 def run_controls() -> int:
-    """--control: run only the pre-registered NC-2/PC-1 pair (CLAIMS.md v3).
+    """--control: run only the v3 post-data algebraic NC-2/PC-1 pair (CLAIMS.md v3).
 
     Exit 0 iff the base C2 verdict passes, PC-1 (y+1) still passes, and NC-2
     (y+x) fails. Exit 2 if the data has not been fetched.
@@ -491,11 +492,12 @@ def main(argv=None) -> int:
     print(f"  control 3: slope injection +1 -> k {k3:.3f} (expected ~{base['k'] + 1:.3f}); "
           f"flip: {'YES' if flip3 else 'NO'}")
 
-    # PC-1/NC-2 (pre-registered in CLAIMS.md v3, before this run): PC-1 multiplies
-    # every error by 10 (y+1); NC-2 multiplies every error by dt/1h (y+x). OLS
-    # identities force k and its bootstrap CI to be unchanged under PC-1 and
-    # shifted by exactly +1 under NC-2, so the two-sided C2 verdict must stay
-    # PASS under PC-1 and flip to FAIL under NC-2 (window width 0.10 < 1).
+    # PC-1/NC-2 (v3 post-data algebraic, added in CLAIMS.md v3 before the v3
+    # validating control rerun): PC-1 multiplies every error by 10 (y+1);
+    # NC-2 multiplies every error by dt/1h (y+x). OLS identities force k and
+    # its bootstrap CI to be unchanged under PC-1 and shifted by exactly +1
+    # under NC-2, so the two-sided C2 verdict must stay PASS under PC-1 and
+    # flip to FAIL under NC-2 (window width 0.10 < 1).
     y_pos = y + 1.0
     k_pos = fit_powerlaw(x, y_pos)["k"]
     bs_pos = bootstrap(x, y_pos, sat)
@@ -504,10 +506,10 @@ def main(argv=None) -> int:
     k_neg = fit_powerlaw(x, y_neg)["k"]
     bs_neg = bootstrap(x, y_neg, sat)
     v_neg = c2_verdict(k_neg, bs_neg["k"], pk, lo, hi)
-    print(f"  PC-1 (pre-registered v3): every error x10 -> k {k_pos:.6f} "
+    print(f"  PC-1 (v3 post-data algebraic): every error x10 -> k {k_pos:.6f} "
           f"CI [{bs_pos['k'][0]:.6f}, {bs_pos['k'][1]:.6f}] C2 {'PASS' if v_pos else 'FAIL'} "
           f"(must stay PASS)")
-    print(f"  NC-2 (pre-registered v3): every error x(dt/1h) -> k {k_neg:.6f} "
+    print(f"  NC-2 (v3 post-data algebraic): every error x(dt/1h) -> k {k_neg:.6f} "
           f"CI [{bs_neg['k'][0]:.6f}, {bs_neg['k'][1]:.6f}] C2 {'PASS' if v_neg else 'FAIL'} "
           f"(must flip to FAIL; expected k {base['k'] + 1:.6f})")
 
@@ -518,14 +520,14 @@ def main(argv=None) -> int:
     record("NC-posthoc", "controls 2+3 (added after control 1 failed)", f"k in [{lo}, {hi}]",
            f"wrong column k {k2:.3f}, slope+1 k {k3:.3f}", "PASS" if flipped else "FAIL",
            note="post hoc - not a pass basis for the pre-registered control")
-    record("PC-1", "positive control v3 (every error x10)", "verdict unchanged",
+    record("PC-1", "positive control (v3 post-data algebraic, x10)", "verdict unchanged",
            f"k {k_pos:.6f}, verdict {'PASS' if v_pos else 'FAIL'}",
            "PASS" if v_pos else "FAIL",
-           note="pre-registered CLAIMS.md v3; slope(y+1)=slope(y) exactly")
-    record("NC-2", "negative control v3 (every error x dt/1h)", "verdict flips to FAIL",
+           note="v3 post-data algebraic in CLAIMS.md v3; slope(y+1)=slope(y) exactly")
+    record("NC-2", "negative control (v3 post-data algebraic, x dt/1h)", "verdict flips to FAIL",
            f"k {k_neg:.6f}, verdict {'PASS' if v_neg else 'FAIL'}",
            "PASS" if not v_neg else "FAIL",
-           note="pre-registered CLAIMS.md v3; slope(y+x)=slope(y)+1 exactly")
+           note="v3 post-data algebraic in CLAIMS.md v3; slope(y+x)=slope(y)+1 exactly")
     print()
 
     # ------------------------------------------------------------ summary
@@ -540,7 +542,7 @@ def main(argv=None) -> int:
     print(f"\n  PASS {n_pass}, FAIL {n_fail}, could_not_check {n_cnc} / {len(RESULTS)}")
     print("  No tolerance was changed and no row was dropped.")
     print("  Control 1 (pre-registered v1) did not flip and stays FAIL; controls 2+3 are post hoc.")
-    print("  PC-1/NC-2 were pre-registered in CLAIMS.md v3 before this run; see NEGATIVE CONTROL(S).")
+    print("  PC-1/NC-2 are v3 post-data algebraic controls in CLAIMS.md v3 (added before the v3 control rerun); see NEGATIVE CONTROL(S).")
     return 0
 
 

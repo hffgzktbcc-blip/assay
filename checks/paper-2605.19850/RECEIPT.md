@@ -24,8 +24,9 @@ python3 checks/paper-2605.19850/fetch_data.py
 python3 checks/paper-2605.19850/check.py
 ```
 
-- `checks/paper-2605.19850/check.py` SHA-256: `030fc17812ad2734525f838ebead4a26783ca6bbebacf613f66861544bf85f92`
-- `checks/paper-2605.19850/check-output.txt` SHA-256: `c3d92513d78eabeb4bf1b238a258918b354fd7fc16c13b75182d5ae598afdf5c`
+- `checks/paper-2605.19850/check.py` SHA-256: `d2c592209e2e43d8e0b6a54e723c10176c9badb9e142379997e1138d6d200cd8`
+- `checks/paper-2605.19850/check-output.txt` SHA-256: `949b8bdfe70312fd3361d08ff8f926e0d72c4970a869941fcd89218bebfcd52a`
+- Revision note (2026-12-22): wording-only update on `PC-1`/`NC-2` (`v3 post-data algebraic`) with unchanged calculations/numbers; prior `b66fa80` pins were `check.py` `030fc17812ad2734525f838ebead4a26783ca6bbebacf613f66861544bf85f92` and `check-output.txt` `c3d92513d78eabeb4bf1b238a258918b354fd7fc16c13b75182d5ae598afdf5c`.
 
 ## Limits
 

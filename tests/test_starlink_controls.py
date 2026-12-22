@@ -1,4 +1,4 @@
-"""Pre-registered NC-2/PC-1 controls for checks/paper-2605.19850 (CLAIMS.md v3).
+"""v3 post-data algebraic NC-2/PC-1 controls for checks/paper-2605.19850 (CLAIMS.md v3).
 
 Stdlib arithmetic runs everywhere (CI has no numpy/pandas): the paper window in
 table5_powerlaw.csv is narrower than 1, so the recorded base k inside it cannot
