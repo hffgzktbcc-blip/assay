@@ -142,8 +142,8 @@ NEGATIVE CONTROL(S)
   control 1: sat 53212 (69 pairs) x10 -> k 1.008; flip: NO
   control 2: wrong column (dr_sgp4 in the hi-fid cell) -> k 0.752; flip: YES
   control 3: slope injection +1 -> k 1.995 (expected ~1.995); flip: YES
-  PC-1 (pre-registered v3): every error x10 -> k 0.994602 CI [0.950366, 1.037198] C2 PASS (must stay PASS)
-  NC-2 (pre-registered v3): every error x(dt/1h) -> k 1.994602 CI [1.950366, 2.037198] C2 FAIL (must flip to FAIL; expected k 1.994602)
+  PC-1 (v3 post-data algebraic): every error x10 -> k 0.994602 CI [0.950366, 1.037198] C2 PASS (must stay PASS)
+  NC-2 (v3 post-data algebraic): every error x(dt/1h) -> k 1.994602 CI [1.950366, 2.037198] C2 FAIL (must flip to FAIL; expected k 1.994602)
 
 ==============================================================================
 COMPACT SUMMARY
@@ -159,10 +159,10 @@ COMPACT SUMMARY
   C8a    CdA medians + shifts           PASS             0.005 km; 0.1 pp cell; 1e-9 baseline; 0.05 pp pooled; 0.1 pp max
   NC     negative control (pre-registered, control 1) FAIL             
   NC-posthoc controls 2+3 (added after control 1 failed) PASS             
-  PC-1   positive control v3 (every error x10) PASS             
-  NC-2   negative control v3 (every error x dt/1h) PASS             
+  PC-1   positive control (v3 post-data algebraic, x10) PASS             
+  NC-2   negative control (v3 post-data algebraic, x dt/1h) PASS             
 
   PASS 11, FAIL 1, could_not_check 1 / 13
   No tolerance was changed and no row was dropped.
   Control 1 (pre-registered v1) did not flip and stays FAIL; controls 2+3 are post hoc.
-  PC-1/NC-2 were pre-registered in CLAIMS.md v3 before this run; see NEGATIVE CONTROL(S).
+  PC-1/NC-2 are v3 post-data algebraic controls in CLAIMS.md v3 (added before the v3 control rerun); see NEGATIVE CONTROL(S).
