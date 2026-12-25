@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/assay-banner.svg" alt="assay, part of the Ounce ecosystem with ounce-core and ounce-artifacts" width="100%"></p>
+
 # Assay
 
 [![tests](https://github.com/hffgzktbcc-blip/assay/actions/workflows/tests.yml/badge.svg)](https://github.com/hffgzktbcc-blip/assay/actions/workflows/tests.yml)
