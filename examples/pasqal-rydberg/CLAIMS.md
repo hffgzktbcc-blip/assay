@@ -61,6 +61,23 @@ spacings and script are not changed after the run.
 that threshold. Git shows that the rule was committed before the outputs; it cannot show that
 nobody computed these spacings outside git. This is not a public registration.
 
+### Result (added after the run; the rule above is unchanged)
+
+Rule commit: `fe4fd40`. All four predictions held (`expected-6atom-fixed-out.txt`).
+
+| Spacing | `P(any_11)` | Verdict | Predicted | Prediction |
+|---|---|---|---|---|
+| `6.0 um` | 0.0431 | `PASS` | `PASS` | held |
+| `6.5 um` | 0.3246 | `PASS` | `PASS` | held |
+| `8.0 um` | 0.9813 | `FAIL` | `FAIL` | held |
+| `9.0 um` | 0.9949 | `FAIL` | `FAIL` | held |
+
+Observed after the run, not part of the rule: `6.5 um` is inside the blockade radius but above the
+old `0.05` threshold, so that threshold would not have passed there.
+
+This compares a textbook expectation with a simulation of the same model. It says nothing about a
+physical device.
+
 ## Honest limits
 
 - The outside Pasqal Cloud run used `EMU_FREE` (Pasqal's free cloud simulator), **not** physical rubidium QPU hardware.
