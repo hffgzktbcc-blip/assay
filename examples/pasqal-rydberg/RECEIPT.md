@@ -22,6 +22,23 @@
 - **Outside Pasqal Cloud cross-check (`EMU_FREE`, Batch `9e337202-da90-45da-804f-0907d78f2b08`, 200 shots):**
   - `P(any_11) = 0.0450` (`9/200`, **PASS**); top-4: `010101=45 (22.5%)`, `101010=40 (20.0%)`, `101001=26 (13.0%)`, `100101=21 (10.5%)`
 
+## 6-Atom Chain, New Spacings, Rule Fixed Before the Run
+
+- **Date:** 2026-12-26 (UTC)
+- **Kind:** classical simulation (NumPy). No quantum hardware and no quantum cloud service.
+- **Order:** script and rule committed in `fe4fd40` with no outputs; runs came after. The `5.5 um` and `15.0 um` results were already known when the rule was written. Before that commit the script was run once with the simulator replaced by a stub returning zeros, to check that the code runs.
+- **Rule:** `PASS` iff `P(any_11) < 0.4983` (half the free-atom value); see `CLAIMS.md`.
+- **Outputs** (`expected-6atom-fixed-out.txt`):
+  - `r = 6.0 um`: `P(any_11) = 0.0431` -> **PASS** (predicted PASS, held)
+  - `r = 6.5 um`: `P(any_11) = 0.3246` -> **PASS** (predicted PASS, held)
+  - `r = 8.0 um`: `P(any_11) = 0.9813` -> **FAIL** (predicted FAIL, held)
+  - `r = 9.0 um`: `P(any_11) = 0.9949` -> **FAIL** (predicted FAIL, held)
+- **Machine check:** **MATCH**, byte-identical stdout (sha256 `e4993572ca7d66d7cb17e1178df5e40368eea333e0ed031b9ab65375c82d39db`) from:
+  - native host Python 3.13.18, NumPy 2.5.3
+  - `ounce-core` 1.3.0 Tier-3, AArch64 guest Python 3.12.3, NumPy 1.26.4: `1,805,312,235` instructions, `6,266` syscalls (binary sha256 `daea16f7fc1f46f037d7149135a3a8df7fcff1ca095ef9c535228d704510a7d5`)
+  - `qemu-aarch64` 8.2.2 as reference, same guest root
+- The three runs share one script, so their agreement is about execution, not about the physics.
+
 ## Limits
 
 - `EMU_FREE` is Pasqal's free cloud simulator, not physical Fresnel QPU hardware.

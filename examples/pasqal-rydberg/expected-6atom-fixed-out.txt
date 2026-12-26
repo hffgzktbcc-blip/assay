@@ -1,0 +1,6 @@
+r_blockade=7.187um P_free=0.9967 threshold=0.4983
+inside_6p0: r=6.0um V/Omega=2.953 P(any_11)=0.0431 verdict=PASS predicted=PASS prediction=held top4=[010101=0.1992 101010=0.1992 100101=0.1357 101001=0.1357]
+inside_6p5: r=6.5um V/Omega=1.827 P(any_11)=0.3246 verdict=PASS predicted=PASS prediction=held top4=[010101=0.1497 101010=0.1497 100101=0.1032 101001=0.1032]
+outside_8p0: r=8.0um V/Omega=0.526 P(any_11)=0.9813 verdict=FAIL predicted=FAIL prediction=held top4=[111111=0.2197 110111=0.1034 111011=0.1034 101111=0.0908]
+outside_9p0: r=9.0um V/Omega=0.259 P(any_11)=0.9949 verdict=FAIL predicted=FAIL prediction=held top4=[111111=0.4394 110111=0.0781 111011=0.0781 101111=0.0746]
+predictions_held=4/4
