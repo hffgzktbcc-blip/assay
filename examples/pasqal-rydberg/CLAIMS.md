@@ -106,3 +106,14 @@ comparison are not changed after the run.
 
 **Limits of this rule.** Both simulators solve the same physical model, so agreement says that two independent
 programs compute it alike, not that a device behaves this way.
+
+### Result (added after the run; the rule above is unchanged)
+
+Rule commit: `6b9bca1`. All four spacings held (counts and batch ids in `cloud-6atom-fixed.json`).
+
+| Spacing | Computed `P(any_11)` | Emulator share, 200 shots | Allowed difference | Verdict | Held |
+|---|---|---|---|---|---|
+| `6.0 um` | 0.0431 | 0.0400 | 0.0574 | `PASS` | yes |
+| `6.5 um` | 0.3246 | 0.3650 | 0.1324 | `PASS` | yes |
+| `8.0 um` | 0.9813 | 0.9850 | 0.0383 | `FAIL` | yes |
+| `9.0 um` | 0.9949 | 0.9900 | 0.0201 | `FAIL` | yes |

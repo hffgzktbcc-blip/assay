@@ -39,6 +39,19 @@
   - `qemu-aarch64` 8.2.2 as reference, same guest root
 - The three runs share one script, so their agreement is about execution, not about the physics.
 
+## 6-Atom Chain, New Spacings, on Pasqal's Emulator
+
+- **Date:** 2026-12-27 (UTC)
+- **Kind:** Pasqal Cloud `EMU_FREE`, a classical simulator. No quantum hardware.
+- **Order:** program and comparison rule committed and pushed in `6b9bca1` before the first submission.
+- **Result:** 4 of 4 held; 200 shots each. Raw counts: `cloud-6atom-fixed.json`.
+  - `inside_6p0`: batch `b8f39679-b21c-47ba-b5e6-68f5d07eb708`
+  - `inside_6p5`: batch `03ce67f6-55a2-4c0a-a3df-6fd7b156f453`
+  - `outside_8p0`: batch `3b4567bb-f35d-4542-b540-1cf70d921935`
+  - `outside_9p0`: batch `0b8ec33b-473c-4370-b451-f30ec32fd068`
+- **Software:** `pulser-core 1.10.2`, `pasqal-cloud 0.25.0`, run on the host, not inside `ounce-core` (which has no
+  networking). The computed values it is compared with are those of the run above.
+
 ## Limits
 
 - `EMU_FREE` is Pasqal's free cloud simulator, not physical Fresnel QPU hardware.
