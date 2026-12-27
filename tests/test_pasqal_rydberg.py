@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import re
 import subprocess
 import sys
@@ -55,6 +56,22 @@ class TestPasqalRydberg(unittest.TestCase):
                 self.assertIsNone(home.search(text), str(p))
                 self.assertNotRegex(text, r"\bproof\b", str(p))
 
+    @unittest.skipIf(importlib.util.find_spec("numpy") is None, "needs numpy (not in CI)")
+    def test_recorded_emulator_counts_hold_under_the_fixed_rule(self):
+        sys.path.insert(0, str(EX))
+        try:
+            from check_6atom import simulate
+            from check_6atom_fixed import CASES, free_atom_p_adj
+            from cloud_6atom_fixed import adjacent_excited, judge
+        finally:
+            sys.path.remove(str(EX))
+        record = json.loads((EX / "cloud-6atom-fixed.json").read_text(encoding="utf-8"))
+        self.assertEqual([r["name"] for r in record], [c[0] for c in CASES])
+        for run, (_, spacing_um, predicted) in zip(record, CASES):
+            sampled, shots = adjacent_excited(run["counts"])
+            self.assertEqual(shots, run["shots"])
+            held = judge(sampled, shots, simulate(spacing_um)[0], 0.5 * free_atom_p_adj(), predicted)[2]
+            self.assertTrue(held, run["name"])
 
 if __name__ == "__main__":
     unittest.main()
