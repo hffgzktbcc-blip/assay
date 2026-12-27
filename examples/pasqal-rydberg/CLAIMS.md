@@ -83,3 +83,26 @@ physical device.
 - The outside Pasqal Cloud run used `EMU_FREE` (Pasqal's free cloud simulator), **not** physical rubidium QPU hardware.
 - Inside `ounce-core`, `check.py` uses pure NumPy (`np.linalg.eigh`) rather than `scipy` or `pulser-core` directly.
 - This is a 2-atom handshake check, not a full multi-atom QPU benchmark.
+
+## 6-atom chain: Pasqal's emulator on the fixed spacings (rule fixed before the run)
+
+`EMU_FREE` is a **classical simulator run by Pasqal**. No quantum hardware is used.
+
+**Already known when this rule was written:** our own simulation of the four spacings above (`P(any_11)` = 0.0431,
+0.3246, 0.9813 and 0.9949), and Pasqal emulator runs of the same pulse family at `5.5 um` and of the 2-atom case at
+`5.0 um`. **Not known:** any emulator result at `6.0`, `6.5`, `8.0` or `9.0 um`.
+
+**Run** (`cloud_6atom_fixed.py`): each spacing once, 200 shots, the same `400 ns` constant global pulse
+(`Omega = 2 * pi * 1.0 MHz`, detuning 0) on Pasqal's `AnalogDevice` description.
+
+**Rule:** a spacing holds if and only if both are true:
+
+1. the share of shots with two neighbouring atoms excited is below `0.4983` exactly when the spacing was predicted
+   `PASS`, and at or above it when predicted `FAIL`; and
+2. that share differs from our computed `P(any_11)` `p` by at most `4 * sqrt(p * (1 - p) / shots)`.
+
+The claim holds only if all four spacings hold. A miss is recorded as it is; the rule, spacings and program's
+comparison are not changed after the run.
+
+**Limits of this rule.** Both simulators solve the same physical model, so agreement says that two independent
+programs compute it alike, not that a device behaves this way.
