@@ -32,9 +32,13 @@ algorithms on six networks; the karate club row is
 
 ## Claims
 
-| id | statement | where | rule (pre-registered) | paper value | this check |
+| id | statement | where | rule (stated here; not pre-registered) | paper value | this check |
 | --- | --- | --- | --- | --- | --- |
 | C1 | the algorithm of the paper reaches modularity 0.419 on the karate club | Table I, karate row, "this paper" column | run the algorithm as described (leading eigenvector, vertex moving, recursive split); PASS iff `abs(Q - 0.419) <= 0.0005` | 0.419 | Q = 49/117 = 0.418803, `abs(Q - 0.419)` = 0.000197, PASS |
+
+**This rule is not pre-registered.** It arrived in the same commit as the recorded result
+(`277e03e`), so git cannot show which came first. It describes the rule the check applies, not a
+prediction registered before the data was seen.
 
 The tolerance is half a unit in the last printed digit of the paper's value: it asks only that
 our implementation reproduces the printed number, not that it agrees to more digits than the

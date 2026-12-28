@@ -46,7 +46,7 @@ jobs:
         run: python3 examples/retracted-majorana/rerun.py --compare /tmp/majorana-out.txt
       # The data above was fetched before the unit tests; this block runs
       # each check's own control (it must flip) and the check itself
-      # (exit 0 only when the pre-registered rule passes).
+      # (exit 0 only when its stated rule passes).
       - name: "Control: the FIRAS fit must keep T under a scaled intensity and move it under a scaled frequency"
         run: python3 checks/paper-firas-1996/check.py --control
       - name: Run the FIRAS check

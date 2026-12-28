@@ -4,7 +4,7 @@
 - **Pulse:** `352 ns` constant global Rydberg drive (`Omega = 2 * pi * 1.0 MHz`, detuning `0`)
 - **Outside reference:** Pasqal Cloud `EMU_FREE` Batch `8f9223cd-13b5-4201-8f32-0773a0d6136a` (`100` shots)
 
-## Pre-registered rule
+## 2-atom rule (stated here; not pre-registered)
 
 A spacing passes the blockade check if and only if:
 - `P(11) < 0.02` (double-excitation suppressed), AND
@@ -25,8 +25,9 @@ control (`r = 15.0 um`, expected `FAIL`). Its rule is: `PASS` iff `P(any_11) < 0
 **This rule was not pre-registered.** The script, the rule and the recorded result arrived in the
 same commit (`5da5ea2`), so git cannot show which came first - the rule may have been written
 after seeing the numbers. Treat it as a post-hoc rule that describes what the check did, not as a
-prediction made before the run. The 2-atom rule above is the only pre-registered rule in this
-example. A fresh, pre-registered rule on new spacings would be needed to test the 6-atom claim.
+prediction made before the run. The 2-atom rule above arrived in that same commit, so by the same
+test it is not pre-registered either. A rule committed before its run on new spacings is in the next
+section.
 
 ## 6-atom chain: rule fixed before the run (new spacings)
 

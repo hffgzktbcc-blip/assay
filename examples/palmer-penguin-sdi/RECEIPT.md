@@ -8,7 +8,7 @@ Rules and data provenance: `CLAIMS.md`.
 ## Verdict
 
 **The printed Table 2 SDIs are reproduced under the paper's own exclusion.** Under the
-pre-registered rule (all 12 species x trait SDIs within 0.01, one unit in the last
+rule fixed before the recorded run (not pre-registered; all 12 species x trait SDIs within 0.01, one unit in the last
 printed place):
 
 | Reading | n | Within 0.01 | Verdict |

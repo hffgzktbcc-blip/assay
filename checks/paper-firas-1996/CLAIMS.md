@@ -25,11 +25,15 @@ with improved calibration.
 
 ## Claims
 
-| id | statement | where | rule (pre-registered) | paper value | this check |
+| id | statement | where | rule (stated here; not pre-registered) | paper value | this check |
 | --- | --- | --- | --- | --- | --- |
 | C1 | the monopole spectrum is a blackbody at 2.725 K | 1996 abstract (2.728 +/- 0.004 K, 95%); 2002 (2.725 +/- 0.001 K) | fit `I = A*B(nu,T)` by weighted least squares over `A, T`; PASS iff `abs(T - 2.725) <= 0.005` K | 2.725 | T = 2.725009 K (+/- 0.000030, 1 sigma), A = 1.00001 |
 | C2 | the spectrum is Planckian within the quoted errors | 1996 abstract ("RMS deviations ... less than 50 ppm") | chi2 / dof of that fit <= 2 | 46/40 = 1.15 (their Galactic-model fit) | 45.04 / 41 = 1.099 |
 | C3 | the published residual column is consistent with zero | Table 4 | chi2 of col 3 against col 4, per dof <= 2 | - | 45.03 / 43 = 1.047 |
+
+**This rule is not pre-registered.** It arrived in the same commit as the recorded result
+(`c1cae8e`), so git cannot show which came first. It describes the rule the check applies, not a
+prediction registered before the data was seen.
 
 The 0.005 K tolerance is 5x the 2002 1-sigma value and also covers the 1996 95% value
 (2.728). The chi2 threshold is the usual "within a factor 2 of the errors" rule.
