@@ -186,6 +186,23 @@ class TestFailureWordings(unittest.TestCase):
                 self.assertEqual(_classify(statement), "match")
 
 
+class TestOnlyListedPhrasingsMatch(unittest.TestCase):
+    def test_unlisted_positive_wordings_are_not_matches(self):
+        for statement in ("hardly reproduces the paper", "scarcely matches",
+                          "barely consistent with",
+                          "reproduces the figure; the headline number does not",
+                          "matches after correcting the data by hand",
+                          "match; the headline number is wrong",
+                          "**Reproduced.** Not in the second run",
+                          "**Reproduced.** The value is wrong",
+                          "the value is wrong, q = 1.0, which reproduces table i",
+                          "the data were faked to give q = 0.4, which reproduces table i",
+                          "t = 9 k, consistent with the paper's 2.7 k",
+                          "0 of 0 rows match"):
+            with self.subTest(statement):
+                self.assertNotEqual(_classify(statement), "match")
+
+
 class TestThisRepository(unittest.TestCase):
     """The verdicts this repository's receipts state today, pinned.
 

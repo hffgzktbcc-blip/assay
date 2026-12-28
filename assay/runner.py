@@ -51,7 +51,7 @@ def _preflight(check: dict, check_dir: Path) -> dict:
     return provenance(check, check_dir)
 
 
-def _record_refusal(base: Path, check_id: str, target_name: str, why: Exception) -> None:
+def record_refusal(base: Path, check_id: str, target_name: str, why: Exception) -> None:
     """Supersede older receipts when a run is refused before it starts.
 
     Without this, compare would read the last good receipt and still say
@@ -62,7 +62,9 @@ def _record_refusal(base: Path, check_id: str, target_name: str, why: Exception)
     if not any(receipts.glob(f"{target_name}-*.json")):
         return
     # An OSError from the system carries a full path; record only its type.
-    message = type(why).__name__ if getattr(why, "filename", None) else str(why)
+    # Only our own messages are recorded as text.
+    ours = isinstance(why, (FileNotFoundError, ValueError, KeyError))
+    message = str(why) if ours and not getattr(why, "filename", None) else type(why).__name__
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     (receipts / f"{target_name}-{stamp}.json").write_text(json.dumps({
         "check": check_id, "target": target_name, "exit": None, "timed_out": False,
@@ -70,6 +72,19 @@ def _record_refusal(base: Path, check_id: str, target_name: str, why: Exception)
 
 
 def run_check(check: dict, target_name: str, timeout: int, base_dir) -> dict:
+    """Run one check on one target; write a receipt and return it.
+
+    Any error that stops the run before its receipt is written supersedes the
+    older receipts, so ``compare`` cannot fall back to them.
+    """
+    try:
+        return _run(check, target_name, timeout, base_dir)
+    except Exception as e:
+        record_refusal(Path(base_dir), check["id"], target_name, e)
+        raise
+
+
+def _run(check: dict, target_name: str, timeout: int, base_dir) -> dict:
     """Run one check on one target; write a receipt and return it.
 
     A target that cannot start (a missing binary, a failed docker build)
@@ -82,11 +97,7 @@ def run_check(check: dict, target_name: str, timeout: int, base_dir) -> dict:
         raise KeyError(f"check {check['id']} has no target {target_name!r}; "
                        f"it has {', '.join(sorted(check['targets']))}")
     target = check["targets"][target_name]
-    try:
-        prov = _preflight(check, check_dir)
-    except (OSError, ValueError) as e:
-        _record_refusal(base, check["id"], target_name, e)
-        raise
+    prov = _preflight(check, check_dir)
     kind = target.get("kind", "native")
     args = target.get("args", check["args"])
     error = None
