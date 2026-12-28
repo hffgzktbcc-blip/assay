@@ -10,17 +10,59 @@ def _sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _file_sha(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def provenance(check: dict, check_dir: Path) -> dict:
+    """What a receipt ran: the script's and each input's SHA-256.
+
+    ``compare`` refuses to call two receipts the same unless these agree, so
+    a MATCH can never come from two different scripts or two different
+    inputs. An optional ``input_sha256`` map in check.json pins inputs: a
+    pinned input whose hash differs is refused before anything runs.
+    """
+    script = check_dir / check["script"]
+    if not script.is_file():
+        raise FileNotFoundError(f"check {check['id']}: script {check['script']} is missing")
+    pins = check.get("input_sha256") or {}
+    inputs = {}
+    for name in check.get("inputs", []):
+        got = _file_sha(check_dir / name)
+        want = pins.get(name)
+        if want and got != want:
+            raise ValueError(f"check {check['id']}: input {name} sha256 {got} "
+                             f"!= pinned {want}")
+        inputs[name] = got
+    return {"script": check["script"], "script_sha256": _file_sha(script),
+            "inputs_sha256": inputs}
+
+
 def run_check(check: dict, target_name: str, timeout: int, base_dir) -> dict:
-    """Run one check on one target; write a receipt and return it."""
+    """Run one check on one target; write a receipt and return it.
+
+    A target that cannot start (a missing binary, a failed docker build)
+    still gets a receipt, with ``exit`` None and ``error`` saying why, so
+    ``compare`` never falls back to an older receipt for it.
+    """
     base = Path(base_dir)
     check_dir = Path(check.get("_dir") or base / "check")
+    if target_name not in check["targets"]:
+        raise KeyError(f"check {check['id']} has no target {target_name!r}; "
+                       f"it has {', '.join(sorted(check['targets']))}")
     target = check["targets"][target_name]
     for name in check.get("inputs", []):
         if not (check_dir / name).is_file():
             hint = f"; run {check['fetch']} first" if check.get("fetch") else ""
             raise FileNotFoundError(f"check {check['id']}: input {name} is missing{hint}")
+    prov = provenance(check, check_dir)
     kind = target.get("kind", "native")
     args = target.get("args", check["args"])
+    error = None
 
     if kind == "native":
         cmd = [target.get("python", "python3"), "-I",
@@ -34,10 +76,13 @@ def run_check(check: dict, target_name: str, timeout: int, base_dir) -> dict:
                 if f.is_file():
                     shutil.copy2(f, ctx / f.name)
             (ctx / "Dockerfile").write_text(f"FROM {target['image']}\nCOPY . /input\n")
-            b = subprocess.run(["docker", "build", "-q", "-t", target["build_tag"], str(ctx)],
-                               capture_output=True)
-            if b.returncode != 0:
-                raise RuntimeError(f"docker build failed: {b.stderr.decode(errors='replace')[-400:]}")
+            try:
+                b = subprocess.run(["docker", "build", "-q", "-t", target["build_tag"], str(ctx)],
+                                   capture_output=True)
+                if b.returncode != 0:
+                    error = f"docker build failed: {b.stderr.decode(errors='replace')[-400:]}"
+            except OSError as e:
+                error = f"could not start docker build: {type(e).__name__}"
             cmd = ["docker", "run", "--rm", "--network", "none", target["build_tag"],
                    target.get("python", "/usr/bin/python3.12"),
                    "-I", f"/input/{check['script']}", *args]
@@ -77,11 +122,17 @@ def run_check(check: dict, target_name: str, timeout: int, base_dir) -> dict:
     started = datetime.now(timezone.utc).isoformat()
     t0 = time.time()
     timed_out = False
-    try:
-        p = subprocess.run(cmd, cwd=cwd, timeout=timeout, capture_output=True)
-        out, err, code = p.stdout, p.stderr, p.returncode
-    except subprocess.TimeoutExpired as e:
-        out, err, code, timed_out = e.stdout or b"", e.stderr or b"", None, True
+    out, err, code = b"", b"", None
+    if error is None:
+        try:
+            p = subprocess.run(cmd, cwd=cwd, timeout=timeout, capture_output=True)
+            out, err, code = p.stdout, p.stderr, p.returncode
+        except subprocess.TimeoutExpired as e:
+            out, err, timed_out = e.stdout or b"", e.stderr or b"", True
+        except OSError as e:
+            # Name the program, not its full path: the receipt must not carry
+            # the user's directory names.
+            error = f"could not start {Path(cmd[0]).name}: {type(e).__name__}"
     duration = time.time() - t0
 
     out_path = receipts / f"{target_name}-{stamp}.out"
@@ -90,8 +141,9 @@ def run_check(check: dict, target_name: str, timeout: int, base_dir) -> dict:
     err_path.write_bytes(err)
     m = COUNTS.search(err.decode(errors="replace"))
     receipt = {
-        "check": check["id"], "target": target_name, "started": started,
+        "check": check["id"], "target": target_name, "kind": kind, "started": started,
         "duration_s": round(duration, 1), "exit": code, "timed_out": timed_out,
+        "error": error, "args": list(args), **prov,
         "stdout_sha256": _sha(out), "stderr_sha256": _sha(err),
         "stdout_path": str(out_path.relative_to(base)),
         "stderr_path": str(err_path.relative_to(base)),

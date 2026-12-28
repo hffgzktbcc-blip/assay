@@ -92,8 +92,8 @@ def run_control(wrong_script=None) -> int:
         print(f"shipped run: exit 0 sha256 {hashlib.sha256(shipped_a).hexdigest()}")
         print(f"{label} run: exit 0 sha256 {hashlib.sha256(wrong_out).hexdigest()}")
 
-        ok_pos, why_pos = compare(CHECK_ID, ["shipped_a", "shipped_b"], base)
-        ok_neg, why_neg = compare(CHECK_ID, ["wrong", "shipped_a"], base)
+        ok_pos, why_pos = compare(CHECK_ID, ["shipped_a", "shipped_b"], base, check_provenance=False)
+        ok_neg, why_neg = compare(CHECK_ID, ["wrong", "shipped_a"], base, check_provenance=False)
         print(f"positive control (shipped vs shipped): "
               f"{'MATCH' if ok_pos else 'NO MATCH'}: {why_pos}")
         print(f"must-fail control (shipped vs {label}): "
