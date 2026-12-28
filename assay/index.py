@@ -32,11 +32,47 @@ RECEIPT_FILES = ("RECEIPT.md", "check-output.txt", "expected-out.txt")
 CHECK_MARKERS = ("check.json", "check.py", "CLAIMS.md") + RECEIPT_FILES
 
 # A statement is read as a verdict only by these words; anything else is
-# "no verdict" rather than a guess. Negations are tried before the positive
-# words, so "not reproduced" is never read as "reproduced".
-NEGATIVE = ("not reproduced", "does not reproduce", "did not reproduce",
-            "not reproduce", "no match", "mismatch", "not consistent with")
-POSITIVE = ("reproduce", "match", "consistent with", "agrees with")
+# "no verdict" rather than a guess. The rule leans one way on purpose: a
+# statement that could be read as a failure is never listed as a match.
+#
+# Only the headline clause is read: the text before the first ";" or the
+# first contrast word ("but", "however", ...). A later clause is usually about
+# controls or scope ("...; a degree-preserving shuffle does not"), so it does
+# not decide the verdict, but a contrast clause means the statement is
+# qualified, and a qualified positive is not an overall match.
+POSITIVE_ROOTS = ("reproduc", "match", "consistent", "agree")
+# A word that is itself a failure: "inconsistent", "mismatch", "disagrees",
+# "irreproducible", "unmatched", "discrepancy_found", "contradicts".
+NEGATIVE_PREFIXES = ("in", "ir", "un", "dis", "mis", "non")
+NEGATIVE_WORDS = ("discrepanc", "contradict", "refut", "fails", "failed")
+# A negator turns a positive word into a failure when it stands at most this
+# many words before it: "not reproduced", "does not match", "fails to
+# reproduce", "cannot be reproduced", "no longer matches".
+NEGATORS = {"not", "no", "never", "cannot", "can't", "nor", "neither", "fail", "fails",
+            "failed", "failing", "unable", "isn't", "doesn't", "didn't", "don't", "wasn't",
+            "aren't", "weren't", "won't", "couldn't"}
+NEGATION_WINDOW = 3
+# A positive headline that carries one of these is qualified, not a match.
+HEDGES = {"partially", "partly", "mostly", "largely", "nearly", "almost", "broadly",
+          "roughly", "some", "most"}
+CONTRAST = ("but", "however", "although", "though", "except", "yet", "whereas")
+
+
+def _words(text: str) -> list:
+    # "_" splits words, so the schema's "numbers_reproduced" and
+    # "discrepancy_found" read like their prose forms.
+    return re.findall(r"[a-z0-9]+(?:'[a-z]+)?", text)
+
+
+def _is_positive(word: str) -> bool:
+    return word.startswith(POSITIVE_ROOTS)
+
+
+def _is_negative(word: str) -> bool:
+    if any(word.startswith(stem) for stem in NEGATIVE_WORDS):
+        return True
+    return any(word.startswith(prefix) and word[len(prefix):].startswith(POSITIVE_ROOTS)
+               for prefix in NEGATIVE_PREFIXES)
 
 
 def _text(path) -> str:
@@ -51,11 +87,24 @@ def _classify(statement: str):
     s = " ".join(statement.lower().split())
     if "could not check" in s or "could_not_check" in s:
         return "could not check"
-    if any(word in s for word in NEGATIVE):
+    # The headline clause ends at the first ";" or contrast word.
+    headline = _words(s.split(";", 1)[0])
+    contrast_at = next((i for i, w in enumerate(headline) if w in CONTRAST), None)
+    if contrast_at is not None:
+        headline = headline[:contrast_at]
+    if any(_is_negative(w) for w in headline):
         return "not reproduced"
-    if any(word in s for word in POSITIVE):
-        return "match"
-    return None
+    positives = [i for i, w in enumerate(headline) if _is_positive(w)]
+    for i in positives:
+        if any(w in NEGATORS for w in headline[max(0, i - NEGATION_WINDOW):i]):
+            return "not reproduced"
+    if not positives:
+        return None
+    # A negator elsewhere in the headline, a hedge, or a contrast clause makes
+    # the statement mixed: say so instead of guessing.
+    if any(w in NEGATORS or w in HEDGES for w in headline) or contrast_at is not None:
+        return None
+    return "match"
 
 
 def _from_counts(line: str):
