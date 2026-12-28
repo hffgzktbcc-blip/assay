@@ -42,6 +42,33 @@ def provenance(check: dict, check_dir: Path) -> dict:
             "inputs_sha256": inputs}
 
 
+def _preflight(check: dict, check_dir: Path) -> dict:
+    """The checks made before anything runs; returns the provenance."""
+    for name in check.get("inputs", []):
+        if not (check_dir / name).is_file():
+            hint = f"; run {check['fetch']} first" if check.get("fetch") else ""
+            raise FileNotFoundError(f"check {check['id']}: input {name} is missing{hint}")
+    return provenance(check, check_dir)
+
+
+def _record_refusal(base: Path, check_id: str, target_name: str, why: Exception) -> None:
+    """Supersede older receipts when a run is refused before it starts.
+
+    Without this, compare would read the last good receipt and still say
+    MATCH. With no older receipt there is nothing to supersede, so nothing is
+    written.
+    """
+    receipts = base / "receipts" / check_id
+    if not any(receipts.glob(f"{target_name}-*.json")):
+        return
+    # An OSError from the system carries a full path; record only its type.
+    message = type(why).__name__ if getattr(why, "filename", None) else str(why)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    (receipts / f"{target_name}-{stamp}.json").write_text(json.dumps({
+        "check": check_id, "target": target_name, "exit": None, "timed_out": False,
+        "error": message, "stdout_sha256": _sha(b"")}, indent=2))
+
+
 def run_check(check: dict, target_name: str, timeout: int, base_dir) -> dict:
     """Run one check on one target; write a receipt and return it.
 
@@ -55,11 +82,11 @@ def run_check(check: dict, target_name: str, timeout: int, base_dir) -> dict:
         raise KeyError(f"check {check['id']} has no target {target_name!r}; "
                        f"it has {', '.join(sorted(check['targets']))}")
     target = check["targets"][target_name]
-    for name in check.get("inputs", []):
-        if not (check_dir / name).is_file():
-            hint = f"; run {check['fetch']} first" if check.get("fetch") else ""
-            raise FileNotFoundError(f"check {check['id']}: input {name} is missing{hint}")
-    prov = provenance(check, check_dir)
+    try:
+        prov = _preflight(check, check_dir)
+    except (OSError, ValueError) as e:
+        _record_refusal(base, check["id"], target_name, e)
+        raise
     kind = target.get("kind", "native")
     args = target.get("args", check["args"])
     error = None

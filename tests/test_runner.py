@@ -346,6 +346,37 @@ class TestProvenance(unittest.TestCase):
                                        "--base", d]), 2)
 
 
+class TestRefusedRuns(unittest.TestCase):
+    def _run_then_break(self, break_it):
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d)
+            scripts = base / "check"
+            scripts.mkdir()
+            (scripts / "s.py").write_text("print(1)\n")
+            (scripts / "in.txt").write_text("a")
+            check = {"id": "smoke", "script": "s.py", "args": [], "inputs": ["in.txt"],
+                     "input_sha256": {"in.txt": hashlib.sha256(b"a").hexdigest()},
+                     "targets": {"a": {"python": sys.executable}}}
+            run_check(check, "a", 30, base)
+            self.assertTrue(cli.compare("smoke", ["a"], base)[0])
+            break_it(scripts)
+            with self.assertRaises((OSError, ValueError)):
+                run_check(check, "a", 30, base)
+            ok, why = cli.compare("smoke", ["a"], base)
+            self.assertFalse(ok, why)
+            self.assertIn("did not run", why)
+            self.assertNotIn(d, why)
+
+    def test_a_changed_input_supersedes_the_good_receipt(self):
+        self._run_then_break(lambda s: (s / "in.txt").write_text("b"))
+
+    def test_a_missing_input_supersedes_the_good_receipt(self):
+        self._run_then_break(lambda s: (s / "in.txt").unlink())
+
+    def test_a_missing_script_supersedes_the_good_receipt(self):
+        self._run_then_break(lambda s: (s / "s.py").unlink())
+
+
 class TestFailedRuns(unittest.TestCase):
     """A failed run is recorded and fails the command; it never leaves an old receipt in charge."""
 
