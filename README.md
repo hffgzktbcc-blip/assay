@@ -140,7 +140,7 @@ receipt path.
 Some of the lines it prints:
 
 ```
-paper-2605.19850 | paper | How long can you trust a Starlink TLE? | not reproduced | checks/paper-2605.19850/check-output.txt
+paper-2605.19850 | paper | How long can you trust a Starlink TLE? | could not check | checks/paper-2605.19850/RECEIPT.md
 paper-firas-1996 | paper | the CMB monopole spectrum is a blackbody at 2.725 K (COBE/FIRAS) | match | checks/paper-firas-1996/expected-out.txt
 s42496-v2 | example | Table 2 of De Leo & Pontani (2022), doi 10.1007/s42496-022-00122-9 | could not check | examples/s42496-v2/RECEIPT.md
 scipy-opt | runner | scipy nonlinear least squares on the guest rootfs: Docker arm64 native vs ounce-core Tier-4. | no receipt
@@ -151,6 +151,11 @@ It reads recorded files only and runs nothing. `domain` is the kind of check: `r
 `could not check`, read only from an explicit verdict statement in the receipt. A check with
 no receipt says `no receipt`; a receipt that states no overall verdict says `no verdict`.
 The index never invents one.
+
+The verdict is read from the statement's headline clause, up to the first `;` or a word such as
+"but" or "except". A negated positive ("does not match", "fails to reproduce", "cannot be
+reproduced", "inconsistent with") is `not reproduced`. A qualified one ("partially reproduced",
+"reproduces Table 2, but not Table 3") is `no verdict`, never `match`.
 
 ## Further reading
 
