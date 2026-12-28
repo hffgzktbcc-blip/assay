@@ -5,6 +5,7 @@
   "script": "fit_guest.py",
   "args": ["fit_window.csv"],
   "inputs": ["fit_window.csv"],
+  "input_sha256": {"fit_window.csv": "cfdf87241e904d4f5f021e98f95b48eff3cd5dbc56e63d039854703ea32db10d"},
   "fetch": "fetch_input.py",
   "targets": {
     "native": {

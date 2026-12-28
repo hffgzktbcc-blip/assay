@@ -125,10 +125,10 @@ def run_control(wrong_csv=None) -> int:
         _receipt(base, "pinned_b", pinned_out_2)
         _receipt(base, "wrong", wrong_out)
 
-        ok_pos, why_pos = compare(CHECK_ID, ["pinned_b", "pinned_a"], base)
+        ok_pos, why_pos = compare(CHECK_ID, ["pinned_b", "pinned_a"], base, check_provenance=False)
         print(f"positive control (pinned vs pinned): "
               f"{'MATCH' if ok_pos else 'NO MATCH'}: {why_pos}")
-        ok_neg, why_neg = compare(CHECK_ID, ["wrong", "pinned_a"], base)
+        ok_neg, why_neg = compare(CHECK_ID, ["wrong", "pinned_a"], base, check_provenance=False)
         print(f"must-fail control (pinned vs known-wrong input): "
               f"{'MATCH' if ok_neg else 'NO MATCH'}: {why_neg}")
 

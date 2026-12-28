@@ -93,10 +93,10 @@ def run_control(wrong_script=None) -> int:
         _receipt(base, "shipped_b", shipped_out_2)
         _receipt(base, "wrong", wrong_out)
 
-        ok_pos, why_pos = compare(CHECK_ID, ["shipped_b", "shipped_a"], base)
+        ok_pos, why_pos = compare(CHECK_ID, ["shipped_b", "shipped_a"], base, check_provenance=False)
         print(f"positive control (shipped vs shipped): "
               f"{'MATCH' if ok_pos else 'NO MATCH'}: {why_pos}")
-        ok_neg, why_neg = compare(CHECK_ID, ["wrong", "shipped_a"], base)
+        ok_neg, why_neg = compare(CHECK_ID, ["wrong", "shipped_a"], base, check_provenance=False)
         print(f"must-fail control (shipped vs known-wrong input): "
               f"{'MATCH' if ok_neg else 'NO MATCH'}: {why_neg}")
 

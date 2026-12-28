@@ -1,4 +1,4 @@
-import argparse, json
+import argparse, json, re, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -9,20 +9,68 @@ from .runner import run_check
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def compare(check_id: str, targets, base) -> tuple:
-    """Machine Check: newest receipt per target, all exit 0, one stdout hash."""
-    rdir = Path(base) / "receipts" / check_id
+CHECK_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+# A receipt file is <target>-<UTC stamp>.json; the stamp sorts in time order.
+RECEIPT_NAME = re.compile(r"^(?P<target>.+)-(?P<stamp>\d{8}T\d{6}\d*Z|\d+)\.json$")
+
+
+def _check_id(value: str) -> str:
+    if not CHECK_ID.match(value) or ".." in value:
+        raise ValueError(f"not a check id: {value!r}")
+    return value
+
+
+def newest_receipt(rdir: Path, target: str):
+    """The newest receipt written for exactly this target, or None.
+
+    Matching the target name exactly matters: a glob for "ounce-core-*" also
+    finds "ounce-core-tier4-*" receipts.
+    """
+    found = []
+    for p in rdir.glob("*.json"):
+        m = RECEIPT_NAME.match(p.name)
+        if m and m.group("target") == target:
+            found.append((m.group("stamp"), p.stat().st_mtime, p))
+    if not found:
+        return None
+    return json.loads(max(found)[2].read_text())
+
+
+def compare(check_id: str, targets, base, check_provenance: bool = True) -> tuple:
+    """Machine Check: newest receipt per target, all exit 0, one stdout hash.
+
+    With check_provenance (the default, and what ``assay compare`` uses),
+    every receipt must also record the same script hash and the same input
+    hashes, so a MATCH cannot come from two different scripts or inputs. The
+    must-fail controls pass False: they test the stdout comparison alone.
+    """
+    rdir = Path(base) / "receipts" / _check_id(check_id)
     newest = {}
     for t in targets:
-        files = sorted(rdir.glob(f"{t}-*.json"), key=lambda p: p.stat().st_mtime)
-        if not files:
+        r = newest_receipt(rdir, t)
+        if r is None:
             return False, f"no receipt for {t}"
-        newest[t] = json.loads(files[-1].read_text())
+        if r.get("target", t) != t:
+            return False, f"receipt for {t} names target {r.get('target')!r}"
+        newest[t] = r
     for t, r in newest.items():
+        if r.get("error"):
+            return False, f"{t} did not run: {r['error']}"
         if r.get("timed_out"):
             return False, f"{t} timed out"
         if r.get("exit") != 0:
             return False, f"{t} exited {r.get('exit')}"
+    if check_provenance:
+        for t, r in newest.items():
+            if not r.get("script_sha256") or "inputs_sha256" not in r:
+                return False, (f"receipt for {t} does not record its script and input "
+                               f"hashes; rerun it")
+        scripts = {r["script_sha256"] for r in newest.values()}
+        if len(scripts) != 1:
+            return False, f"script hash differs across targets: {sorted(scripts)}"
+        inputs = {json.dumps(r["inputs_sha256"], sort_keys=True) for r in newest.values()}
+        if len(inputs) != 1:
+            return False, "input hashes differ across targets"
     hashes = {r["stdout_sha256"] for r in newest.values()}
     if len(hashes) != 1:
         return False, f"stdout hash differs across targets: {sorted(hashes)}"
@@ -57,17 +105,41 @@ def main(argv=None) -> int:
         # cwd and in the (relative) script path, so a relative --checks-dir
         # would otherwise be applied twice and the script would not be found.
         checks_dir = Path(a.checks_dir).resolve()
-        check = load_check(checks_dir / a.check / "check.json")
+        try:
+            check = load_check(checks_dir / _check_id(a.check) / "check.json")
+        except (OSError, ValueError) as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 2
         targets = a.targets.split(",")
+        failed = []
         with ThreadPoolExecutor(max_workers=a.jobs) as ex:
-            futs = [ex.submit(run_check, check, t, a.timeout, Path(a.base)) for t in targets]
-            for f in futs:
-                rec = f.result()
-                print(f"{rec['check']} {rec['target']}: exit={rec['exit']} "
-                      f"timed_out={rec['timed_out']} stdout={rec['stdout_sha256'][:12]} "
-                      f"insns={rec['instructions']} syscalls={rec['syscalls']}")
+            futs = [(t, ex.submit(run_check, check, t, a.timeout, Path(a.base)))
+                    for t in targets]
+            for t, f in futs:
+                try:
+                    rec = f.result()
+                except (OSError, ValueError, KeyError) as e:
+                    msg = e.args[0] if isinstance(e, KeyError) and e.args else e
+                    print(f"{check['id']} {t}: error: {msg}", file=sys.stderr)
+                    failed.append(t)
+                    continue
+                line = (f"{rec['check']} {rec['target']}: exit={rec['exit']} "
+                        f"timed_out={rec['timed_out']} stdout={rec['stdout_sha256'][:12]} "
+                        f"insns={rec['instructions']} syscalls={rec['syscalls']}")
+                if rec.get("error"):
+                    line += f" error={rec['error']}"
+                print(line)
+                if rec.get("error") or rec["timed_out"] or rec["exit"] != 0:
+                    failed.append(t)
+        if failed:
+            print(f"FAILED: {', '.join(failed)}", file=sys.stderr)
+            return 1
         return 0
-    ok, why = compare(a.check, a.targets.split(","), Path(a.base))
+    try:
+        ok, why = compare(a.check, a.targets.split(","), Path(a.base))
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
     print("MATCH" if ok else f"NO MATCH: {why}")
     return 0 if ok else 1
 
