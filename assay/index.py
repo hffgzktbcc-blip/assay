@@ -33,7 +33,8 @@ CHECK_MARKERS = ("check.json", "check.py", "CLAIMS.md") + RECEIPT_FILES
 
 # A statement is read as a verdict only by these words; anything else is
 # "no verdict" rather than a guess. The rule leans one way on purpose: a
-# statement that could be read as a failure is never listed as a match.
+# statement that looks like a failure should not be listed as a match. It reads
+# words, not meaning, so a phrasing it does not know can still slip through.
 #
 # Only the headline clause is read: the text before the first ";" or the
 # first contrast word ("but", "however", ...). A later clause is usually about
@@ -44,17 +45,19 @@ POSITIVE_ROOTS = ("reproduc", "match", "consistent", "agree")
 # A word that is itself a failure: "inconsistent", "mismatch", "disagrees",
 # "irreproducible", "unmatched", "discrepancy_found", "contradicts".
 NEGATIVE_PREFIXES = ("in", "ir", "un", "dis", "mis", "non")
-NEGATIVE_WORDS = ("discrepanc", "contradict", "refut", "fails", "failed")
+NEGATIVE_WORDS = ("discrepanc", "contradict", "refut", "fail", "unsuccessful", "impossible")
 # A negator turns a positive word into a failure when it stands at most this
 # many words before it: "not reproduced", "does not match", "fails to
 # reproduce", "cannot be reproduced", "no longer matches".
 NEGATORS = {"not", "no", "never", "cannot", "can't", "nor", "neither", "fail", "fails",
             "failed", "failing", "unable", "isn't", "doesn't", "didn't", "don't", "wasn't",
-            "aren't", "weren't", "won't", "couldn't"}
+            "aren't", "weren't", "won't", "couldn't", "none", "zero", "nothing"}
 NEGATION_WINDOW = 3
 # A positive headline that carries one of these is qualified, not a match.
 HEDGES = {"partially", "partly", "mostly", "largely", "nearly", "almost", "broadly",
-          "roughly", "some", "most"}
+          "roughly", "some", "most", "only"}
+# "0 of 5", "0/5": a count of zero is a failure however far off the verb is.
+ZERO_COUNT = re.compile(r"(?<![\d.,])0\s*(?:of|out of|/)\s*[1-9]")
 CONTRAST = ("but", "however", "although", "though", "except", "yet", "whereas")
 
 
@@ -92,7 +95,7 @@ def _classify(statement: str):
     contrast_at = next((i for i, w in enumerate(headline) if w in CONTRAST), None)
     if contrast_at is not None:
         headline = headline[:contrast_at]
-    if any(_is_negative(w) for w in headline):
+    if any(_is_negative(w) for w in headline) or ZERO_COUNT.search(s.split(";", 1)[0]):
         return "not reproduced"
     positives = [i for i, w in enumerate(headline) if _is_positive(w)]
     for i in positives:

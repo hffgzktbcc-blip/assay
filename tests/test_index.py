@@ -27,6 +27,8 @@ def write(root, rel, text):
 def fields(line):
     return [part.strip() for part in line.split(" | ")]
 
+from assay.index import _classify
+
 
 class TestVerdict(unittest.TestCase):
     def test_a_bold_verdict_line(self):
@@ -162,6 +164,26 @@ class TestCheckLines(unittest.TestCase):
         write(self.root, "checks/alpha/RECEIPT.md", "**Verdict: match.**\n")
         self.assertEqual([fields(line)[0] for line in check_lines(self.root)],
                          ["alpha", "zeta"])
+
+
+class TestFailureWordings(unittest.TestCase):
+    def test_failures_without_a_plain_negator_are_not_matches(self):
+        for statement in ("failure to reproduce the paper's value",
+                          "reproduction failure",
+                          "the attempt to reproduce was unsuccessful",
+                          "reproduction was impossible",
+                          "0 of 5 values match",
+                          "0/5 rows match",
+                          "none of the values match",
+                          "zero rows match",
+                          "reproduced only after tuning the threshold"):
+            with self.subTest(statement):
+                self.assertNotEqual(_classify(statement), "match")
+
+    def test_a_full_count_is_still_a_match(self):
+        for statement in ("10 of 10 values match", "5/5 rows match"):
+            with self.subTest(statement):
+                self.assertEqual(_classify(statement), "match")
 
 
 class TestThisRepository(unittest.TestCase):
