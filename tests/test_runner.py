@@ -1,5 +1,5 @@
 import io, json, hashlib, os, sys, unittest, tempfile
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -375,6 +375,35 @@ class TestRefusedRuns(unittest.TestCase):
 
     def test_a_missing_script_supersedes_the_good_receipt(self):
         self._run_then_break(lambda s: (s / "s.py").unlink())
+
+
+class TestMalformedCheck(unittest.TestCase):
+    def _break(self, change):
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d)
+            folder = base / "checks" / "smoke"
+            spec = {"id": "smoke", "script": "s.py", "targets": {"a": {"python": sys.executable}}}
+            write_check(folder, spec)
+            (folder / "s.py").write_text("print(1)\n")
+            run = ["run", "--check", "smoke", "--targets", "a",
+                   "--checks-dir", str(base / "checks"), "--base", str(base)]
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                self.assertEqual(cli.main(run), 0)
+                change(spec)
+                write_check(folder, spec)
+                self.assertNotEqual(cli.main(run), 0)
+            ok, why = cli.compare("smoke", ["a"], base)
+            self.assertFalse(ok, why)
+            self.assertNotIn(d, why)
+
+    def test_no_script_key(self):
+        self._break(lambda s: s.pop("script"))
+
+    def test_inputs_null(self):
+        self._break(lambda s: s.update(inputs=None))
+
+    def test_a_target_missing_a_setting_it_needs(self):
+        self._break(lambda s: s["targets"]["a"].update(kind="docker"))
 
 
 class TestFailedRuns(unittest.TestCase):

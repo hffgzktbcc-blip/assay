@@ -186,6 +186,18 @@ class TestFailureWordings(unittest.TestCase):
                 self.assertEqual(_classify(statement), "match")
 
 
+class TestOnlyListedPhrasingsMatch(unittest.TestCase):
+    def test_unlisted_positive_wordings_are_not_matches(self):
+        for statement in ("hardly reproduces the paper", "scarcely matches",
+                          "barely consistent with",
+                          "reproduces the figure; the headline number does not",
+                          "matches after correcting the data by hand",
+                          "match; the headline number is wrong",
+                          "**Reproduced.** Not in the second run"):
+            with self.subTest(statement):
+                self.assertNotEqual(_classify(statement), "match")
+
+
 class TestThisRepository(unittest.TestCase):
     """The verdicts this repository's receipts state today, pinned.
 

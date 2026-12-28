@@ -4,7 +4,7 @@ from pathlib import Path
 
 from .checks import load_check
 from .index import check_lines
-from .runner import run_check
+from .runner import run_check, record_refusal
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -109,6 +109,10 @@ def main(argv=None) -> int:
             check = load_check(checks_dir / _check_id(a.check) / "check.json")
         except (OSError, ValueError) as e:
             print(f"error: {e}", file=sys.stderr)
+            if CHECK_ID.match(a.check) and ".." not in a.check:
+                why = ValueError(f"check.json could not be loaded: {type(e).__name__}")
+                for t in a.targets.split(","):
+                    record_refusal(Path(a.base), a.check, t, why)
             return 2
         targets = a.targets.split(",")
         failed = []
@@ -118,7 +122,7 @@ def main(argv=None) -> int:
             for t, f in futs:
                 try:
                     rec = f.result()
-                except (OSError, ValueError, KeyError) as e:
+                except Exception as e:
                     msg = e.args[0] if isinstance(e, KeyError) and e.args else e
                     print(f"{check['id']} {t}: error: {msg}", file=sys.stderr)
                     failed.append(t)
