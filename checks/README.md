@@ -117,7 +117,7 @@ unless HEAD is the pinned commit. `check-output.txt` is the 13 Dec 2026 output, 
 chosen *after looking* at the data because its row count matches Table 4's N for 34/34 planets
 (`timings/` matches 17/34); the `C2_INITIAL` side check reports the `timings/` alternative.
 Result: claims C1-C3, C5 and C8 pass and the negative
-control passes; C4, C6 and C7 (three sine amplitudes) do not meet the pre-registered rule, because Table 6 quotes
+control passes; C4, C6 and C7 (three sine amplitudes) do not meet the stated rule, because Table 6 quotes
 posterior medians and this check reports least-squares optima. They stay as FAIL with the numbers printed; the
 check does not say the paper is right or wrong. A match is evidence, not proof.
 
@@ -144,7 +144,7 @@ T to 2.997509 K (NC-1 FAIL, as required), so `--control` prints FLIP OK. It does
 paper's mu/y limits, the dipole or the raw interferograms. A match is evidence, not proof.
 
 **CI:** runs in CI (`.github/workflows/tests.yml`): `fetch_data.py` downloads the pinned file, then
-`check.py --control` must flip and `check.py` must exit 0 (its pre-registered rule).
+`check.py --control` must flip and `check.py` must exit 0 (its stated rule; not pre-registered).
 
 ## `paper-karate-2006` (a paper check, not a runner check)
 
@@ -169,4 +169,4 @@ prints FLIP OK. The paper's algorithm is a heuristic - the global optimum of thi
 maximum. A match is evidence, not proof.
 
 **CI:** runs in CI (`.github/workflows/tests.yml`): `fetch_data.py` downloads the pinned zip, then
-`check.py --control` must flip and `check.py` must exit 0 (its pre-registered rule).
+`check.py --control` must flip and `check.py` must exit 0 (its stated rule; not pre-registered).

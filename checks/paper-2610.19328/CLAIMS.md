@@ -22,11 +22,11 @@ Tables 4-6 come out of the released per-planet timing tables under the paper's s
 linear / quadratic / sine models.
 
 `null`: the published parameters cannot be recovered from the released timing tables with
-those models within the pre-registered tolerances.
+those models within the tolerances stated below.
 
 ## Claims
 
-| id | statement | where | tolerance (pre-registered) | paper value | what we compute |
+| id | statement | where | tolerance (stated here; not shown to be pre-registered) | paper value | what we compute |
 | --- | --- | --- | --- | --- | --- |
 | C1 | sample: 84 JWST transit times of 37 planets | Sec. II, Table 3 | exact | 84 times, 37 planets | count JWST-labelled rows in `TTV/timings/*.csv` |
 | C2 | linear ephemerides (t0, P, N) | Table 4 | N exact; t0 and P within max(3 combined sigma, half last printed digit) | 34 rows | weighted least squares of the linear model on each planet's timing table |
@@ -36,6 +36,10 @@ those models within the pre-registered tolerances.
 | C6 | WASP-19 b sine signal is not robust | Table 6, Sec. IV.4.3 | amplitude within max(0.5 sigma, 0.1 s); the "not robust" verdict checked via amplitude vs median timing error | 12.9 +- 3.4 s; paper: not a reliable candidate | sine fit + median timing error of ground-based rows |
 | C7 | HD 189733 b sine amplitude (No ground) | Table 6 | amplitude within max(0.5 sigma, 0.1 s) | 2.3 +- 0.4 s | sine fit on the No ground configuration |
 | C8 | WASP-121 b: previously claimed positive Pdot inconsistent with new data | Sec. IV.4.6 | qualitative + the number it quotes | read from the paper text when we get there | quadratic fit on WASP-121 b |
+
+**These tolerances are not shown to be pre-registered.** The claims, the tolerances and the
+recorded output arrived in this repository together (`0384688`, moved from the earlier private
+science orchestrator), so this repository cannot show that the tolerances came first.
 
 Negative control (mandatory): one timing of a reproducing planet perturbed by many sigma;
 the corresponding match must flip to mismatch.
