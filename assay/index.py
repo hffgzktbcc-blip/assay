@@ -90,32 +90,41 @@ def _text(path) -> str:
 # positive wording is "no verdict" until it is added here and in the tests.
 ACCEPTED_HEADLINES = tuple(re.compile(p) for p in (
     r"match(?:es)?|reproduced|numbers_reproduced|it reproduces the paper",
-    r"(\d+)(?: of |/)\1 (?:values|rows) match",
+    r"([1-9]\d*)(?: of |/)\1 (?:values|rows) match",
     r"the printed table(?: \d+)?(?: sdis)? (?:is|are) reproduced"
     r"(?: under the paper's (?:own )?(?:rule|exclusion))?",
-    r".*= [\d.]+, which reproduces table \w+(?:'s [\d.]+)?(?: at its printed precision)?",
-    r".*= [\d.]+ k, consistent with the paper's [\d.]+ k(?: \([^()]*\))?",
 ))
+# Free-form sentences are accepted only whole, exactly as a receipt states
+# them: a pattern with a gap in it lets "the value is wrong, ..." through.
+ACCEPTED_SENTENCES = (
+    "the released firas monopole spectrum is a blackbody at t = 2.725009 k, "
+    "consistent with the paper's 2.725 k (1996: 2.728 +/- 0.004 k, 95%)",
+    "the paper's algorithm on the released karate club network gives q = 49/117 = "
+    "0.418803, which reproduces table i's 0.419 at its printed precision",
+    "the algorithm gives q = 0.418803, which reproduces table i",
+    "the paper's algorithm gives q = 0.418803, which reproduces table i's 0.419",
+)
 # What may follow the headline after a ";".
 ACCEPTED_CLAUSES = (
     "residuals are consistent with zero",
     "a degree-preserving shuffle does not",
     "the same network relabeled gives the same q, and a degree-preserving shuffle does not",
 )
+# What may follow a bold headline on the same line.
+ACCEPTED_TAILS = ("", "under the")
 
 
 def _accepted(s: str) -> bool:
     """Whether a lower-cased, single-spaced statement is a listed match."""
     bold = re.match(r"^\*\*(.+?)\*\*(.*)$", s)
     if bold:
-        # A bold headline is the statement. The text after it may be cut off
-        # mid-sentence, so it only has to be free of failure words.
-        s, tail = bold.group(1), _words(bold.group(2))
-        if any(w in NEGATORS or w in HEDGES or _is_negative(w) for w in tail):
+        if bold.group(2).strip() not in ACCEPTED_TAILS:
             return False
+        s = bold.group(1)
     headline, *clauses = [part.strip().rstrip(".").strip() for part in s.split(";")]
-    return (any(p.fullmatch(headline) for p in ACCEPTED_HEADLINES)
-            and all(c in ACCEPTED_CLAUSES for c in clauses))
+    listed = (headline in ACCEPTED_SENTENCES
+              or any(p.fullmatch(headline) for p in ACCEPTED_HEADLINES))
+    return listed and all(c in ACCEPTED_CLAUSES for c in clauses)
 
 
 def _classify(statement: str):

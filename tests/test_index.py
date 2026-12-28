@@ -193,7 +193,12 @@ class TestOnlyListedPhrasingsMatch(unittest.TestCase):
                           "reproduces the figure; the headline number does not",
                           "matches after correcting the data by hand",
                           "match; the headline number is wrong",
-                          "**Reproduced.** Not in the second run"):
+                          "**Reproduced.** Not in the second run",
+                          "**Reproduced.** The value is wrong",
+                          "the value is wrong, q = 1.0, which reproduces table i",
+                          "the data were faked to give q = 0.4, which reproduces table i",
+                          "t = 9 k, consistent with the paper's 2.7 k",
+                          "0 of 0 rows match"):
             with self.subTest(statement):
                 self.assertNotEqual(_classify(statement), "match")
 
