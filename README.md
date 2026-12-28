@@ -41,7 +41,7 @@ Results are written inside the repository. The only other places touched are the
 | Unit tests and the s42496 control | Comparisons that pass good rows and fail changed ones | Every push and pull request |
 | gitleaks, full history | Passwords, keys and tokens committed by mistake | Every push, pull request and weekly |
 | ClamAV | Known malware signatures in every file | Every push, pull request and weekly |
-| pip-audit | Known vulnerabilities in the Python package the tests install | Every push, pull request and weekly |
+| pip-audit | Known vulnerabilities in the Python packages the tests install (numpy and scipy) | Every push, pull request and weekly |
 | CodeQL | Unsafe patterns in the Python code | Every push, pull request and weekly |
 | OpenSSF Scorecard | Repository practices such as pinned actions and branch protection | Every push to main and weekly |
 
@@ -53,7 +53,7 @@ A green badge means these tools found nothing on the last commit they checked. I
 git clone https://github.com/hffgzktbcc-blip/assay && cd assay
 gitleaks git -v .                              # secrets in the whole history
 freshclam && clamscan -r --infected .          # known malware signatures
-pip install pip-audit && pip-audit -r <(echo numpy==2.5.5)
+pip install pip-audit && pip-audit -r <(printf '%s\n' numpy==2.5.5 scipy==1.18.1)
 grep -rln "urllib\|urlopen\|socket" --include=*.py .   # every file that can use the network
 ```
 

@@ -88,10 +88,11 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Check the package the tests install for known vulnerabilities
+      - name: Check the packages the tests install for known vulnerabilities
         run: |
           set -euo pipefail
           python3 -m pip install --quiet pip-audit==2.10.1
-          # Keep this list in step with the "Install test dependencies" step in tests.yml.
-          echo "numpy==2.5.5" > "$RUNNER_TEMP/requirements.txt"
+          # Keep this list in step with the "Install test dependencies" step in tests.yml;
+          # tests/test_workflows.py fails when the two differ.
+          printf '%s\n' numpy==2.5.5 scipy==1.18.1 > "$RUNNER_TEMP/requirements.txt"
           pip-audit --strict --requirement "$RUNNER_TEMP/requirements.txt"
