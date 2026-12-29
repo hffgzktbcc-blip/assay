@@ -159,6 +159,7 @@ reproduced", "inconsistent with") is `not reproduced`. A qualified one ("partial
 
 ## Further reading
 
+- [CITATION.cff](CITATION.cff) — how to cite Assay; GitHub's "Cite this repository" box reads it.
 - [SPEC.md](SPEC.md) — the v0 spec.
 - [examples/s42496/RECEIPT.md](examples/s42496/RECEIPT.md) — the receipt itself.
 - [schema/receipt-v0.md](schema/receipt-v0.md) — the earlier tiered receipt schema.
