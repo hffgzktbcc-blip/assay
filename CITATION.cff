@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use Assay or one of its receipts in research or write about it, please cite it as below."
+title: "Assay"
+abstract: >-
+  A science receipt tool. A paper, thesis or hypothesis goes in, its numbers are checked
+  against real data, and a rerunnable receipt comes out that records what was checked, what
+  was not, what was assumed and what could change the answer. A receipt is evidence a reader
+  can rerun, not proof. Assay runs on ordinary tools and needs no emulator; ounce-core is one
+  optional target for machine checks.
+type: software
+authors:
+  - name: "Assay contributors"
+repository-code: "https://github.com/hffgzktbcc-blip/assay"
+license: MIT
+keywords:
+  - reproducibility
+  - research software
+  - scientific claims
+  - receipts
+  - negative controls
